@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zászlóvadászok</title>
+<meta name="claude:search" content="Színes, magyar nyelvű földrajzi játék gyerekeknek: zászlókat és országokat kell felismerni egy vaktérképen, egyedül vagy ketten felváltva. Tíz játékmód (zászlóból térkép, térképből zászló, szomszédok kifestése, fővárosok, jellemző dolgok, hol laknak többen, igaz vagy hamis), mindegyik a térképen, minden játékosnak öt élete van, és választható kontinens. Kvíz, flag quiz, world map geography game for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;src:url(https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.8/dist/TwemojiCountryFlags.woff2) format("woff2");font-display:block}
+:root{color-scheme:light dark;
+ --sea:light-dark(#3cb2f0,#0c355c);--sea2:light-dark(#2ea3e4,#0a2c4d);
+ --ink:light-dark(#1d2b4f,#f2f5ff);--mute:light-dark(#5b6787,#a9b4d6);
+ --card:light-dark(#ffffff,#17213d);--soft:light-dark(#eef6ff,#22305a);--line:light-dark(#dfe7f5,#2d3c68);
+ --off:light-dark(#ebe6da,#2a3557);--stroke:light-dark(#ffffff,#10203f);
+ --sun:#ffc93c;--sunD:#d99a00;--pink:#ff5d8f;--p1:#ff5d73;--p2:#7c5cff;--ok:#1fbf5b;--bad:#ef4444;--near:#f59e0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.fd{font-family:'Baloo 2',Nunito,sans-serif}
+button{font:inherit;font-family:'Baloo 2',Nunito,sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+input{font:600 17px Nunito,sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+.flag{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1;font-weight:400}
+.card{background:var(--card);border-radius:28px;box-shadow:0 10px 0 rgba(0,40,90,.18),0 20px 40px rgba(0,30,70,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:18px;background:var(--sun);color:#3a2700;font-weight:600;font-size:19px;box-shadow:0 5px 0 var(--sunD);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sunD)}
+.btn.big{font-size:26px;min-height:64px;padding:12px 36px;border-radius:22px}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #c43a68}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* ---------- start ---------- */
+#start{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;max-width:1240px;margin:0 auto;padding:28px 20px 40px}
+.poster{position:relative;min-height:420px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+#bgw{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);z-index:0}
+#bgw path{fill:rgba(255,255,255,.28)}
+.poster>*:not(svg){position:relative;z-index:1}
+.logo{font-size:clamp(36px,5vw,76px);white-space:nowrap;line-height:1;margin:0;font-weight:700;letter-spacing:.5px;text-shadow:0 6px 0 rgba(0,40,90,.25)}
+.logo span{display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.tag{font-size:21px;max-width:30ch;margin:18px 0 0;text-shadow:0 2px 0 rgba(0,40,90,.2)}
+.floaters{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.floaters .flag{font-size:58px;filter:drop-shadow(0 6px 0 rgba(0,40,90,.2));animation:bob 3s ease-in-out infinite}
+.mascots{display:flex;gap:8px;margin-top:22px}
+.mascots svg{width:62px;height:62px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.setup{padding:26px 24px 28px;display:grid;gap:20px}
+.setup h3{margin:0 0 8px;font-size:20px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:8px 16px;border-radius:16px;background:var(--soft);font-weight:500;font-size:17px;box-shadow:0 4px 0 var(--line);display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);box-shadow:0 4px 0 #000}
+.chip small{font-family:Nunito;font-weight:800;font-size:13px;opacity:.7}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pcard{border-radius:22px;padding:14px;background:var(--soft);border:4px solid var(--pc)}
+.pcard label{display:block;font-family:'Baloo 2';font-weight:600;color:var(--pc);margin-bottom:6px}
+.pcard input{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px 12px}
+.avs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.avs button{width:46px;height:46px;border-radius:14px;padding:3px;background:var(--card);border:3px solid transparent}
+.avs button[aria-pressed=true]{border-color:var(--pc);transform:scale(1.08)}
+.avs svg{width:100%;height:100%}
+.load{font-size:15px;color:var(--mute);text-align:center;margin:0}
+.opts2{display:flex;flex-wrap:wrap;gap:10px 22px}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.tog input{width:22px;height:22px;accent-color:var(--pink)}
+
+/* ---------- game ---------- */
+#game{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.ib{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.9);color:#1d2b4f;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,40,90,.25);flex:none}
+.ib svg{width:26px;height:26px}
+#pl{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.pbox{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:20px;padding:6px 14px 6px 6px;border:4px solid transparent;transition:transform .2s,border-color .2s;flex:1 1 230px;max-width:360px}
+.pbox.on{border-color:var(--pc);transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 30%,transparent)}
+.pbox svg.av{width:46px;height:46px;flex:none}
+.pbox b{display:block;font-family:'Baloo 2';font-weight:600;font-size:18px;line-height:1.1;color:var(--pc)}
+.hearts{display:flex;gap:2px}
+.hearts svg{width:20px;height:20px}
+.hearts .h0{fill:var(--line)}.hearts .h1{fill:#ff3b5c}
+.hearts .lost{animation:pop .6s}
+.pts{margin-left:auto;font-family:'Baloo 2';font-weight:700;font-size:24px;text-align:right;line-height:1}
+.pts small{display:block;font:800 12px Nunito;color:var(--mute)}
+.streak{font:800 12px Nunito;color:#e8590c}
+#rinfo{color:#fff;font-family:'Baloo 2';font-weight:500;font-size:17px;text-shadow:0 2px 0 rgba(0,40,90,.25)}
+.play{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:14px;padding:0 14px 14px;min-height:0}
+#panel{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#mapbox{position:relative;border-radius:28px;overflow:hidden;background:var(--sea2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.35);min-height:300px}
+#map{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.mctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.mctl .ib{font:700 24px 'Baloo 2'}
+.ocean{fill:url(#waves)}
+.grat{fill:none;stroke:rgba(255,255,255,.18);stroke-width:.6;vector-effect:non-scaling-stroke}
+.bg{fill:var(--off);stroke:var(--stroke);stroke-width:.5;vector-effect:non-scaling-stroke}
+.c{stroke:var(--stroke);stroke-width:.8;vector-effect:non-scaling-stroke;transition:fill .35s,opacity .35s}
+.col0{fill:light-dark(#ffe07d,#b89a2e)}.col1{fill:light-dark(#9ee27a,#4e8f3a)}.col2{fill:light-dark(#ffb3c9,#a85a78)}
+.col3{fill:light-dark(#bdb2ff,#6a5cb8)}.col4{fill:light-dark(#ffc58a,#b2753a)}.col5{fill:light-dark(#8fe6df,#3a8f8a)}
+.c.off{fill:var(--off)}
+.clicky .c{cursor:pointer}.clicky .c:hover{stroke:#1d2b4f;stroke-width:2}
+.dim .c:not(.hi):not(.ok):not(.bad):not(.pa):not(.pb):not(.cand):not(.miss):not(.p0):not(.p1){opacity:.45}
+.c.cand{fill:#ffd23f;stroke:#1d2b4f;stroke-width:1.8}
+.num circle{fill:#1d2b4f;stroke:#fff;stroke-width:3}.num text{font:700 17px 'Baloo 2',sans-serif;fill:#fff;text-anchor:middle}
+.c.hi{fill:#ff5a1f;animation:hi .8s ease-in-out infinite alternate}
+@keyframes hi{to{fill:#ffb02e}}
+.c.ok{fill:var(--ok)}.c.bad{fill:var(--bad)}.c.miss{fill:var(--near)}
+.c.p0{fill:var(--p1)}.c.p1{fill:var(--p2)}
+.c.pa{fill:#ff5a1f}.c.pb{fill:#1e9be8}
+.fx *{pointer-events:none}
+.ring{fill:none;stroke:#ff5a1f;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:ring 1.1s ease-out infinite}
+.ring.soft{stroke:#fff}
+@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.dotc{stroke:#1d2b4f;stroke-width:1.5}
+.hint{fill:rgba(255,230,0,.25);stroke:#ffd600;stroke-width:4;vector-effect:non-scaling-stroke;stroke-dasharray:10 8;animation:spin 8s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lab text{font:600 15px 'Baloo 2',sans-serif;fill:#1d2b4f;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.lab.bad text{fill:#b91c1c}.lab.ok text{fill:#137a3a}
+.ln{stroke:#1d2b4f;stroke-width:3;stroke-dasharray:6 6;vector-effect:non-scaling-stroke;fill:none}
+
+/* panel */
+.who{display:flex;align-items:center;gap:10px;background:var(--pc);color:#fff;border-radius:18px;padding:6px 14px 6px 6px;font-family:'Baloo 2';font-weight:600;font-size:19px}
+.who svg{width:40px;height:40px;background:#fff;border-radius:12px;padding:2px}
+.mchip{display:flex;align-items:center;gap:8px;font-family:'Baloo 2';font-weight:500;color:var(--mute);font-size:15px}
+.mchip svg{width:28px;height:28px}
+.prompt{margin:0;font-size:25px;line-height:1.15;font-weight:600}
+.show{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.bigflag{font-size:clamp(96px,13vw,150px);display:inline-block;transform-origin:left center;animation:wave 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 0 rgba(0,40,90,.12))}
+@keyframes wave{50%{transform:skewY(-3deg) scaleX(.97)}}
+.bigname{font-family:'Baloo 2';font-weight:700;font-size:34px;line-height:1.1;text-align:center;color:var(--pink);padding:8px 4px}
+.sub{font-family:'Baloo 2';font-weight:500;font-size:20px;text-align:center;margin:-6px 0 0}
+.opts{display:grid;gap:10px}
+.opts.fl{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.opt{min-height:56px;border-radius:18px;background:var(--soft);box-shadow:0 5px 0 var(--line);font-weight:500;font-size:20px;padding:8px 14px;display:flex;align-items:center;gap:10px;text-align:left;transition:transform .1s,background .2s}
+.opt:hover{transform:translateY(-2px)}
+.opt .k{font:800 13px Nunito;background:var(--card);border-radius:8px;padding:2px 8px;color:var(--mute)}
+.opt.f{justify-content:center;padding:6px}
+.opt.f .flag{font-size:68px}
+.opt.right{background:var(--ok);color:#fff;box-shadow:0 5px 0 #138a40}
+.opt.wrong{background:var(--bad);color:#fff;box-shadow:0 5px 0 #a91d1d;animation:shake .4s}
+.opt.gone{opacity:.2;pointer-events:none}
+.opt[disabled]{cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .opt{flex-direction:column;justify-content:center;text-align:center;padding:12px 8px}
+.duo .flag{font-size:72px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn .opt{justify-content:center;font-size:22px;min-height:66px}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tile{position:relative;background:var(--soft);border-radius:18px;padding:4px 10px}
+.tile .flag{font-size:70px}
+.tile small{display:block;text-align:center;font:800 13px Nunito;margin:-6px 0 4px}
+.show .duo{width:100%}
+.city{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}.city svg{width:58px;height:58px;flex:none}
+.clues{display:grid;gap:8px;width:100%}
+.clue{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:18px;padding:6px 14px;font-family:'Baloo 2',sans-serif;font-weight:600;font-size:21px;line-height:1.2;animation:pop .45s backwards}
+.clue .em{font-size:42px;line-height:1.1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;flex:none}
+.tile.done{background:color-mix(in srgb,var(--pc) 30%,var(--soft))}
+.tile.done::after{content:"";position:absolute;right:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l4 4 10-10' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.tile.lost{background:color-mix(in srgb,var(--near) 35%,var(--soft))}
+.meter{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:'Baloo 2';font-weight:600;font-size:20px}
+.tries{display:flex;gap:6px;align-items:center;font:800 13px Nunito;color:var(--mute)}
+.tries i{width:16px;height:16px;border-radius:50%;background:var(--ok);display:inline-block}
+.tries i.x{background:var(--bad)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{font-size:17px;min-height:46px;padding:8px 16px}
+.fb{border-radius:22px;padding:14px;display:grid;gap:10px;animation:pop .45s}
+.fb.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.fb.bad{background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.fb.near{background:color-mix(in srgb,var(--near) 20%,var(--card))}
+.fb h3{margin:0;font-size:28px;line-height:1.1}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}.fb.near h3{color:#d97706}
+.fb p{margin:0;font-size:17px}
+.fact{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:8px 12px}
+.fact .flag{font-size:54px}
+.fact b{font-family:'Baloo 2';font-weight:600;font-size:20px;display:block;line-height:1.15}
+.fact small{font:700 14px Nunito;color:var(--mute);display:block}
+.plus{font-family:'Baloo 2';font-weight:700;color:var(--ok);font-size:22px}
+@keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* overlay */
+#ov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--sea) 82%,#00152e);display:grid;place-items:center;padding:16px;overflow:auto}
+.pick{width:min(1040px,100%);text-align:center;color:#fff}
+.pick h2{font-size:clamp(34px,5vw,52px);margin:0;line-height:1.05;text-shadow:0 5px 0 rgba(0,30,70,.3)}
+.pick .who2{font-family:'Baloo 2';font-size:23px;margin:10px 0 18px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px}
+.who2 svg{width:46px;height:46px;background:#fff;border-radius:14px;padding:2px}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mcard{position:relative;background:var(--card);color:var(--ink);border-radius:28px;padding:20px 18px 22px;box-shadow:0 10px 0 rgba(0,30,70,.3);text-align:center;transition:transform .2s,box-shadow .2s;animation:deal .55s backwards}
+.mcard:nth-child(2){animation-delay:.12s}.mcard:nth-child(3){animation-delay:.24s}
+@keyframes deal{from{transform:translateY(60px) rotate(-8deg) scale(.7);opacity:0}}
+.mcard:hover{transform:translateY(-6px) rotate(-1deg)}
+.mcard .art{height:96px;display:flex;align-items:center;justify-content:center;gap:6px}
+.mcard .art svg{width:76px;height:76px}
+.mcard .art .arr{width:30px;height:30px}
+.mcard h3{margin:10px 0 6px;font-size:25px;line-height:1.1}
+.mcard p{margin:0;font-size:16px;color:var(--mute)}
+.mcard.lit{transform:translateY(-10px) scale(1.04);box-shadow:0 0 0 7px var(--sun),0 14px 0 rgba(0,30,70,.3)}
+.mcard.dark{opacity:.45}
+.badges{position:absolute;top:-14px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.badges svg{width:44px;height:44px;background:#fff;border-radius:14px;padding:2px;border:3px solid var(--pc);animation:pop .4s}
+.pick .note{font-family:'Baloo 2';font-size:24px;min-height:40px;margin:20px 0 0}
+.banner{font-family:'Baloo 2';font-weight:700;font-size:clamp(40px,7vw,72px);color:#fff;text-align:center;text-shadow:0 6px 0 rgba(0,30,70,.3);animation:pop .5s}
+.banner svg{width:120px;height:120px;display:block;margin:0 auto 10px;background:#fff;border-radius:34px;padding:6px;border:6px solid var(--pc)}
+.end{width:min(860px,100%);padding:28px;text-align:center}
+.end h2{font-size:clamp(34px,5vw,50px);margin:0;line-height:1.05}
+.end .win svg{width:130px;height:130px;animation:bob 2s ease-in-out infinite}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+.sc{border-radius:22px;padding:14px;background:var(--soft);border:4px solid var(--pc);display:grid;gap:4px;justify-items:center}
+.sc svg.av{width:60px;height:60px}
+.sc .big{font-family:'Baloo 2';font-weight:700;font-size:40px;line-height:1;color:var(--pc)}
+.sc small{font:700 14px Nunito;color:var(--mute)}
+.practice{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 20px}
+.practice span{background:var(--soft);border-radius:14px;padding:4px 10px 4px 6px;display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.practice .flag{font-size:30px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.dlg{padding:26px;text-align:center;width:min(420px,100%)}
+.dlg h2{margin:0 0 18px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1d2b4f;color:#fff;font-family:'Baloo 2';font-size:19px;padding:12px 22px;border-radius:18px;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#loading{position:fixed;inset:auto 0 18px;text-align:center;color:#fff;font-family:'Baloo 2';font-size:18px}
+
+@media(max-width:900px){
+ #start{grid-template-columns:minmax(0,1fr);padding-top:20px}
+ .poster{min-height:0;padding:10px 0}
+ .floaters .flag{font-size:44px}
+ #game{height:auto;min-height:100dvh}
+ .play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 62vh}
+ #panel{overflow:visible}
+ .deck{grid-template-columns:minmax(0,1fr)}
+ .mcard .art{height:70px}.mcard .art svg{width:56px;height:56px}
+ .pbox{flex-basis:160px}
+}
+@media(max-width:640px){
+ .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px}
+ #pl{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;gap:8px}
+ #rinfo{text-align:center;font-size:15px;line-height:1.2}
+ .pbox{flex:1 1 0;padding:4px 8px 4px 4px;gap:6px;border-width:3px}
+ .pbox.on{transform:none}
+ .pbox b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .pbox svg.av{width:34px;height:34px}.hearts svg{width:14px;height:14px}
+ .pts{font-size:18px}.pts small{display:none}
+ .play{padding:0 10px 10px;grid-template-rows:auto 66vh}
+ .bigflag{font-size:88px}
+}
+@media(max-width:520px){
+ .prompt{font-size:22px}.opt.f .flag{font-size:56px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="start">
+ <div class="poster">
+  <svg id="bgw" aria-hidden="true"></svg>
+  <h1 class="logo" aria-label="Zászlóvadászok"></h1>
+  <p class="tag">Ismerd meg a világ zászlóit és országait – egyedül vagy egy barátoddal versenyezve!</p>
+  <div class="floaters" aria-hidden="true"></div>
+  <div class="mascots" aria-hidden="true"></div>
+ </div>
+ <div class="setup card">
+  <div>
+   <h3>Hányan játszotok?</h3>
+   <div class="seg" id="seg-n">
+    <button class="chip" data-v="1">1 játékos</button>
+    <button class="chip" data-v="2">2 játékos</button>
+   </div>
+  </div>
+  <div class="players" id="pcards"></div>
+  <div>
+   <h3>Hol kalandozunk?</h3>
+   <div class="seg" id="seg-cont"></div>
+  </div>
+  <div>
+   <h3>Milyen nehéz legyen?</h3>
+   <div class="seg" id="seg-diff">
+    <button class="chip" data-v="0">Könnyű</button>
+    <button class="chip" data-v="1">Normál</button>
+    <button class="chip" data-v="2">Profi</button>
+   </div>
+   <p class="load" id="dnote" style="text-align:left;margin-top:8px"></p>
+  </div>
+  <div>
+   <h3>Hány kör legyen?</h3>
+   <div class="seg" id="seg-rounds">
+    <button class="chip" data-v="3">3 kör</button>
+    <button class="chip" data-v="5">5 kör</button>
+    <button class="chip" data-v="8">8 kör</button>
+   </div>
+  </div>
+  <div class="opts2">
+   <label class="tog"><input type="checkbox" id="o-snd"> Hangok</label>
+   <label class="tog" id="o-spk-l" hidden><input type="checkbox" id="o-spk"> Felolvasás</label>
+  </div>
+  <button class="btn big pink" id="go" disabled>Térkép betöltése…</button>
+  <p class="load" id="loadmsg">Mindenkinek 5 élete van. Minden kör elején 3 játékmódból választhattok.</p>
+ </div>
+</section>
+
+<section id="game" hidden>
+ <header class="bar">
+  <button class="ib" id="home" aria-label="Kilépés a főmenübe"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d2b4f"/></svg></button>
+  <div id="pl"></div>
+  <div id="rinfo"></div>
+  <button class="ib" id="snd" aria-label="Hang be/ki"></button>
+ </header>
+ <main class="play">
+  <aside id="panel" class="card" aria-live="polite"></aside>
+  <div id="mapbox">
+   <svg id="map" aria-label="Világtérkép">
+    <defs>
+     <pattern id="waves" width="46" height="24" patternUnits="userSpaceOnUse">
+      <rect width="46" height="24" fill="var(--sea2)"/>
+      <path d="M2 14q5-5 10 0t10 0" stroke="rgba(255,255,255,.16)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M25 4q5-5 10 0t10 0" stroke="rgba(255,255,255,.1)" stroke-width="2" fill="none" stroke-linecap="round"/>
+     </pattern>
+    </defs>
+    <rect class="ocean" width="100%" height="100%"/>
+    <g id="gz"><path class="grat"/><g class="bgl"></g><g class="cty"></g><g class="dots"></g><g class="fx"></g></g>
+   </svg>
+   <div class="mctl">
+    <button class="ib" id="zin" aria-label="Nagyítás">+</button>
+    <button class="ib" id="zout" aria-label="Kicsinyítés">−</button>
+    <button class="ib" id="zhome" aria-label="Teljes térkép"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#1d2b4f" stroke-width="2.5"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="#1d2b4f" stroke-width="2"/></svg></button>
+   </div>
+  </div>
+ </main>
+</section>
+
+<div id="ov" hidden></div>
+<div id="toast" role="status"></div>
+<canvas id="fx"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+/* ================= ADATOK ================= */
+// numerikus ISO | ISO2 | magyar név | kontinens | főváros
+const RAW=`008|AL|Albánia|EU|Tirana
+020|AD|Andorra|EU|Andorra la Vella
+040|AT|Ausztria|EU|Bécs
+056|BE|Belgium|EU|Brüsszel
+070|BA|Bosznia-Hercegovina|EU|Szarajevó
+100|BG|Bulgária|EU|Szófia
+112|BY|Fehéroroszország|EU|Minszk
+191|HR|Horvátország|EU|Zágráb
+196|CY|Ciprus|EU|Nicosia
+203|CZ|Csehország|EU|Prága
+208|DK|Dánia|EU|Koppenhága
+233|EE|Észtország|EU|Tallinn
+246|FI|Finnország|EU|Helsinki
+250|FR|Franciaország|EU|Párizs
+276|DE|Németország|EU|Berlin
+300|GR|Görögország|EU|Athén
+348|HU|Magyarország|EU|Budapest
+352|IS|Izland|EU|Reykjavík
+372|IE|Írország|EU|Dublin
+380|IT|Olaszország|EU|Róma
+XK|XK|Koszovó|EU|Pristina
+428|LV|Lettország|EU|Riga
+438|LI|Liechtenstein|EU|Vaduz
+440|LT|Litvánia|EU|Vilnius
+442|LU|Luxemburg|EU|Luxembourg
+470|MT|Málta|EU|Valletta
+498|MD|Moldova|EU|Kisinyov
+492|MC|Monaco|EU|Monaco
+499|ME|Montenegró|EU|Podgorica
+528|NL|Hollandia|EU|Amszterdam
+807|MK|Észak-Macedónia|EU|Szkopje
+578|NO|Norvégia|EU|Oslo
+616|PL|Lengyelország|EU|Varsó
+620|PT|Portugália|EU|Lisszabon
+642|RO|Románia|EU|Bukarest
+643|RU|Oroszország|EU|Moszkva
+674|SM|San Marino|EU|San Marino
+688|RS|Szerbia|EU|Belgrád
+703|SK|Szlovákia|EU|Pozsony
+705|SI|Szlovénia|EU|Ljubljana
+724|ES|Spanyolország|EU|Madrid
+752|SE|Svédország|EU|Stockholm
+756|CH|Svájc|EU|Bern
+804|UA|Ukrajna|EU|Kijev
+826|GB|Egyesült Királyság|EU|London
+336|VA|Vatikán|EU|Vatikánváros
+004|AF|Afganisztán|AS|Kabul
+051|AM|Örményország|AS|Jereván
+031|AZ|Azerbajdzsán|AS|Baku
+048|BH|Bahrein|AS|Manáma
+050|BD|Banglades|AS|Dakka
+064|BT|Bhután|AS|Thimphu
+096|BN|Brunei|AS|Bandar Seri Begawan
+116|KH|Kambodzsa|AS|Phnompen
+156|CN|Kína|AS|Peking
+268|GE|Grúzia|AS|Tbiliszi
+356|IN|India|AS|Újdelhi
+360|ID|Indonézia|AS|Jakarta
+364|IR|Irán|AS|Teherán
+368|IQ|Irak|AS|Bagdad
+376|IL|Izrael|AS|Jeruzsálem
+392|JP|Japán|AS|Tokió
+400|JO|Jordánia|AS|Ammán
+398|KZ|Kazahsztán|AS|Asztana
+414|KW|Kuvait|AS|Kuvaitváros
+417|KG|Kirgizisztán|AS|Biskek
+418|LA|Laosz|AS|Vientián
+422|LB|Libanon|AS|Bejrút
+458|MY|Malajzia|AS|Kuala Lumpur
+462|MV|Maldív-szigetek|AS|Malé
+496|MN|Mongólia|AS|Ulánbátor
+104|MM|Mianmar|AS|Nepjidó
+524|NP|Nepál|AS|Katmandu
+408|KP|Észak-Korea|AS|Phenjan
+512|OM|Omán|AS|Maszkat
+586|PK|Pakisztán|AS|Iszlámábád
+275|PS|Palesztina|AS|Ramallah
+608|PH|Fülöp-szigetek|AS|Manila
+634|QA|Katar|AS|Doha
+682|SA|Szaúd-Arábia|AS|Rijád
+702|SG|Szingapúr|AS|Szingapúr
+410|KR|Dél-Korea|AS|Szöul
+144|LK|Srí Lanka|AS|Kotte
+760|SY|Szíria|AS|Damaszkusz
+158|TW|Tajvan|AS|Tajpej
+762|TJ|Tádzsikisztán|AS|Dusanbe
+764|TH|Thaiföld|AS|Bangkok
+626|TL|Kelet-Timor|AS|Dili
+792|TR|Törökország|AS|Ankara
+795|TM|Türkmenisztán|AS|Asgabat
+784|AE|Egyesült Arab Emírségek|AS|Abu-Dzabi
+860|UZ|Üzbegisztán|AS|Taskent
+704|VN|Vietnám|AS|Hanoi
+887|YE|Jemen|AS|Szanaa
+012|DZ|Algéria|AF|Algír
+024|AO|Angola|AF|Luanda
+204|BJ|Benin|AF|Porto-Novo
+072|BW|Botswana|AF|Gaborone
+854|BF|Burkina Faso|AF|Ouagadougou
+108|BI|Burundi|AF|Gitega
+132|CV|Zöld-foki Köztársaság|AF|Praia
+120|CM|Kamerun|AF|Yaoundé
+140|CF|Közép-afrikai Köztársaság|AF|Bangui
+148|TD|Csád|AF|N’Djamena
+174|KM|Comore-szigetek|AF|Moroni
+178|CG|Kongói Köztársaság|AF|Brazzaville
+180|CD|Kongói Demokratikus Köztársaság|AF|Kinshasa
+384|CI|Elefántcsontpart|AF|Yamoussoukro
+262|DJ|Dzsibuti|AF|Dzsibuti
+818|EG|Egyiptom|AF|Kairó
+226|GQ|Egyenlítői-Guinea|AF|Malabo
+232|ER|Eritrea|AF|Aszmara
+748|SZ|Eswatini|AF|Mbabane
+231|ET|Etiópia|AF|Addisz-Abeba
+266|GA|Gabon|AF|Libreville
+270|GM|Gambia|AF|Banjul
+288|GH|Ghána|AF|Accra
+324|GN|Guinea|AF|Conakry
+624|GW|Bissau-Guinea|AF|Bissau
+404|KE|Kenya|AF|Nairobi
+426|LS|Lesotho|AF|Maseru
+430|LR|Libéria|AF|Monrovia
+434|LY|Líbia|AF|Tripoli
+450|MG|Madagaszkár|AF|Antananarivo
+454|MW|Malawi|AF|Lilongwe
+466|ML|Mali|AF|Bamako
+478|MR|Mauritánia|AF|Nouakchott
+480|MU|Mauritius|AF|Port Louis
+504|MA|Marokkó|AF|Rabat
+508|MZ|Mozambik|AF|Maputo
+516|NA|Namíbia|AF|Windhoek
+562|NE|Niger|AF|Niamey
+566|NG|Nigéria|AF|Abuja
+646|RW|Ruanda|AF|Kigali
+678|ST|São Tomé és Príncipe|AF|São Tomé
+686|SN|Szenegál|AF|Dakar
+690|SC|Seychelle-szigetek|AF|Victoria
+694|SL|Sierra Leone|AF|Freetown
+706|SO|Szomália|AF|Mogadishu
+710|ZA|Dél-afrikai Köztársaság|AF|Pretoria
+728|SS|Dél-Szudán|AF|Dzsuba
+729|SD|Szudán|AF|Kartúm
+834|TZ|Tanzánia|AF|Dodoma
+768|TG|Togo|AF|Lomé
+788|TN|Tunézia|AF|Tunisz
+800|UG|Uganda|AF|Kampala
+894|ZM|Zambia|AF|Lusaka
+716|ZW|Zimbabwe|AF|Harare
+028|AG|Antigua és Barbuda|NA|Saint John’s
+044|BS|Bahama-szigetek|NA|Nassau
+052|BB|Barbados|NA|Bridgetown
+084|BZ|Belize|NA|Belmopan
+124|CA|Kanada|NA|Ottawa
+188|CR|Costa Rica|NA|San José
+192|CU|Kuba|NA|Havanna
+212|DM|Dominikai Közösség|NA|Roseau
+214|DO|Dominikai Köztársaság|NA|Santo Domingo
+222|SV|Salvador|NA|San Salvador
+308|GD|Grenada|NA|Saint George’s
+320|GT|Guatemala|NA|Guatemalaváros
+332|HT|Haiti|NA|Port-au-Prince
+340|HN|Honduras|NA|Tegucigalpa
+388|JM|Jamaica|NA|Kingston
+484|MX|Mexikó|NA|Mexikóváros
+558|NI|Nicaragua|NA|Managua
+591|PA|Panama|NA|Panamaváros
+659|KN|Saint Kitts és Nevis|NA|Basseterre
+662|LC|Saint Lucia|NA|Castries
+670|VC|Saint Vincent és a Grenadine-szigetek|NA|Kingstown
+780|TT|Trinidad és Tobago|NA|Port of Spain
+840|US|Amerikai Egyesült Államok|NA|Washington
+304|GL|Grönland|NA|Nuuk
+032|AR|Argentína|SA|Buenos Aires
+068|BO|Bolívia|SA|Sucre
+076|BR|Brazília|SA|Brazíliaváros
+152|CL|Chile|SA|Santiago
+170|CO|Kolumbia|SA|Bogotá
+218|EC|Ecuador|SA|Quito
+328|GY|Guyana|SA|Georgetown
+600|PY|Paraguay|SA|Asunción
+604|PE|Peru|SA|Lima
+740|SR|Suriname|SA|Paramaribo
+858|UY|Uruguay|SA|Montevideo
+862|VE|Venezuela|SA|Caracas
+036|AU|Ausztrália|OC|Canberra
+242|FJ|Fidzsi-szigetek|OC|Suva
+296|KI|Kiribati|OC|Dél-Tarawa
+584|MH|Marshall-szigetek|OC|Majuro
+583|FM|Mikronézia|OC|Palikir
+520|NR|Nauru|OC|Yaren
+554|NZ|Új-Zéland|OC|Wellington
+585|PW|Palau|OC|Ngerulmud
+598|PG|Pápua Új-Guinea|OC|Port Moresby
+882|WS|Szamoa|OC|Apia
+090|SB|Salamon-szigetek|OC|Honiara
+776|TO|Tonga|OC|Nukuʻalofa
+548|VU|Vanuatu|OC|Port Vila`;
+
+const REGIONS=[
+ {k:'W',name:'Az egész világ',box:[-180,-56,180,83],rot:-11},
+ {k:'EU',name:'Európa',box:[-25,34,46,71.5]},
+ {k:'AS',name:'Ázsia',box:[25,-11,150,56]},
+ {k:'AF',name:'Afrika',box:[-19,-36,53,38]},
+ {k:'NA',name:'Észak- és Közép-Amerika',box:[-170,6,-20,78]},
+ {k:'SA',name:'Dél-Amerika',box:[-83,-56,-34,13]},
+ {k:'OC',name:'Óceánia',box:[112,-48,192,2]}];
+const CONT={EU:'Európa',AS:'Ázsia',AF:'Afrika',NA:'Észak- és Közép-Amerika',SA:'Dél-Amerika',OC:'Óceánia'};
+// Ismertségi szint egy magyar gyerek szemével: 1 = mindenki ismeri … 4 = nagyon ritka
+const TIERS=['HU AT SK RO RS HR SI UA DE FR IT ES GB PL CZ GR NL CH PT SE NO RU TR US CA MX BR AR CN JP IN AU EG ZA',
+ 'BE DK FI IE IS BG BA ME AL MK LU MT CY EE LV LT BY MD VA MC LI SM AD CL PE CO VE CU JM KR KP IL SA AE IR IQ TH VN ID PH MN KZ PK AF NZ MA KE NG ET DZ TN GL MG',
+ 'XK GE AM AZ SY JO LB QA KW BH OM YE MY SG NP BD LK MM KH LA TW UZ TM KG TJ BT BN TL MV PS EC BO PY UY GY SR PA CR GT HN SV NI BZ DO HT BS PG FJ LY SD SS SO GH CI SN CM CD AO MZ TZ UG ZM ZW NA BW RW ML NE TD MR SC MU CV GN'].map(t=>t.split(' '));
+const DIFF=[{max:1,min:8},{max:3,min:14},{max:4,min:0}];
+const TW=[[1,.5,.25,.12],[1,1.2,1,.4],[.6,1,1.3,1.5]];
+const NC=[4,5,6];
+const TWINS=[['MC','ID'],['TD','RO'],['MC','PL'],['ID','PL']].map(a=>a.join());
+const CONF={IE:'CI IT',CI:'IE IT',IT:'MX IE HU',MX:'IT',NL:'LU FR RU',LU:'NL',AU:'NZ GB',NZ:'AU',NO:'IS DK FI',IS:'NO',SN:'ML GN CM',ML:'SN GN',GN:'ML SN',SK:'SI RU RS',SI:'SK RU',RU:'SK SI RS',RS:'RU',CO:'EC VE',EC:'CO VE',VE:'CO EC',BE:'DE',DE:'BE',HU:'IT BG TJ',BG:'HU',AT:'LV PE',LV:'AT',PE:'CA AT',CA:'PE',SE:'FI',FI:'SE',DK:'CH',CH:'DK',JO:'PS SD',PS:'JO SD',SD:'JO PS',YE:'EG SY IQ',EG:'YE SY',SY:'EG IQ',IQ:'SY EG',KR:'JP',JP:'KR BD',BD:'JP PW',PW:'BD',CN:'VN',VN:'CN',HN:'NI SV',NI:'HN SV',SV:'NI HN',TD:'AD MD',RO:'AD MD',AD:'RO MD',MD:'RO AD',GH:'BO CM',BO:'GH',CM:'SN',AR:'UY',UY:'AR',NE:'IN',IN:'NE',FR:'NL RU',GA:'SL',SL:'GA',ID:'MC',MC:'ID'};
+
+const CLUES={HU:'🌶️ paprika|🧩 Rubik-kocka|♨️ gyógyfürdők',AT:'🎼 Mozart|🏔️ Alpok|🍰 Sacher-torta',SK:'🏔️ Magas-Tátra|🏰 sok vár|🧀 sztrapacska',RO:'🧛 Drakula vára|🏔️ Kárpátok|🐻 barnamedvék',RS:'🎾 Novak Đoković|🏰 Belgrádi vár|🍖 pljeszkavica',HR:'🐕 dalmata kutya|👔 a nyakkendő hazája|🏝️ rengeteg sziget',SI:'🏞️ Bledi-tó|🐴 lipicai lovak|🏔️ Júliai-Alpok',UA:'🌻 napraforgó|🌾 búzamezők|🥣 borscs',DE:'🚗 híres autók|🥨 perec|🏰 Neuschwanstein kastély',FR:'🗼 Eiffel-torony|🥐 croissant|🧀 több száz sajt',IT:'🍕 pizza|🍝 spagetti|🏛️ Colosseum',ES:'💃 flamenco|🐂 bikák|🥘 paella',GB:'👑 királyi család|☕ délutáni tea|🚌 piros emeletes busz',PL:'🥟 pierogi|🎹 Chopin|🧂 Wieliczkai sóbánya',CZ:'🐭 Kisvakond|🕰️ prágai csillagászati óra|🏰 prágai vár',GR:'🏛️ Akropolisz|🫒 olajbogyó|🏅 az olimpia szülőhazája',NL:'🌷 tulipán|🌬️ szélmalmok|🚲 rengeteg bicikli',BE:'🍫 csokoládé|🧇 gofri|🔵 Hupikék törpikék',CH:'🧀 lyukas sajt|⌚ órák|🏔️ Matterhorn',PT:'⛵ nagy felfedező hajósok|⚽ Cristiano Ronaldo|🟦 kék csempék',SE:'👧 Harisnyás Pippi|🦌 jávorszarvas|🪑 IKEA',NO:'🏞️ fjordok|🌌 sarki fény|🐟 lazac',FI:'🎅 a Mikulás faluja|🧖 szauna|💧 ezer tó',DK:'🧱 LEGO|🧜\u200d♀️ A kis hableány|📚 Andersen meséi',IE:'☘️ lóhere|🧚 manók|🌧️ smaragdzöld mezők',IS:'🌋 vulkánok|♨️ gejzírek|🧊 gleccserek',RU:'🪆 matrjoska baba|❄️ nagyon hideg tél|🐻 medve',TR:'🥙 kebab|🎈 hőlégballonok Kappadókiában|🍬 török méz',US:'🗽 Szabadság-szobor|🍔 hamburger|🎬 Hollywood',CA:'🍁 juharlevél|🦫 hód|🏒 jégkorong',MX:'🌮 taco|🌵 kaktusz|👒 sombrero',BR:'⚽ foci|🌳 Amazonas-esőerdő|🎉 riói karnevál',AR:'💃 tangó|⚽ Messi|🐄 marhahús',CN:'🐼 óriáspanda|🧱 Kínai Nagy Fal|🥢 evőpálcika',JP:'🍣 szusi|🗻 Fudzsi|🌸 cseresznyevirág',IN:'🐅 bengáli tigris|🕌 Tádzs Mahal|🌶️ fűszeres curry',AU:'🦘 kenguru|🐨 koala|🪃 bumeráng',EG:'🔺 piramisok|🐫 teve|🏺 fáraók',ZA:'🦁 szafari|💎 gyémántok|🐧 pingvinek a strandon',KE:'🦓 szafari zebrákkal|🏃 maratonfutók|🍵 tea',TZ:'🏔️ Kilimandzsáró|🦓 Serengeti|🏝️ Zanzibár',MA:'🫖 mentatea|🐐 fára mászó kecskék|🧺 marrákesi bazár',NG:'👥 Afrika legnépesebb országa|🛢️ kőolaj|⚽ „Szuper Sasok” focicsapat',ET:'☕ a kávé őshazája|🏃 hosszútávfutók|🫓 injera lepény',MG:'🐒 makik|🌳 baobabfák|🦎 kaméleonok',DZ:'🏜️ Afrika legnagyobb országa|🐪 Szahara|🌴 datolya',TN:'🏛️ Karthágó romjai|🏖️ tengerparti strandok|🫒 olajbogyó',GH:'🍫 kakaóbab|🧵 színes kente szövet|🥁 dobzene',CI:'🐘 nevét az elefántcsontról kapta|🍫 a legtöbb kakaót termeli|⚽ foci',CD:'🦍 gorillák|🌊 Kongó folyó|🌳 hatalmas esőerdő',RW:'⛰️ az ezer domb országa|🦍 hegyi gorillák|☕ kávé',NA:'🏜️ Namib-sivatag vörös dűnéi|🐆 gepárdok|🦒 zsiráfok',BW:'🐘 a legtöbb elefánt|💎 gyémántok|🦛 Okavango-delta',ZW:'🌊 Viktória-vízesés|🏛️ Nagy-Zimbabwe romjai|🦏 orrszarvúk',SN:'🏁 Párizs–Dakar rali|🌳 baobabfák|🥁 dobok',SC:'🐢 óriásteknősök|🥥 dupla kókuszdió|🏝️ trópusi szigetek',MU:'🦤 dodó, a kihalt madár|🌈 hétszínű föld|🏝️ korallzátonyok',KR:'🎤 K-pop|🥬 kimcsi|🥋 taekwondo',SA:'🛢️ kőolaj|🐫 teve|🏜️ hatalmas sivatag',AE:'🏙️ Burdzs Kalifa, a legmagasabb épület|🌴 pálma alakú sziget|🛢️ kőolaj',TH:'🛕 aranyszínű templomok|🛶 úszó piacok|🥊 thai boksz',VN:'👒 kúp alakú szalmakalap|🍜 pho leves|🌾 rizsföldek',ID:'🦎 komodói varánusz|🌋 vulkánok|🏝️ több ezer sziget',PH:'🏝️ több mint 7000 sziget|🥭 mangó|🐒 apró koboldmakik',NZ:'🥝 kivi madár|🐑 sok bárány|🧙 a Gyűrűk Ura forgatása',CU:'🚗 régi, színes autók|🎺 szalsza zene|🌴 pálmafák',JM:'🏃 Usain Bolt|🎵 reggae zene|🏝️ karibi strandok',PE:'🦙 láma|🏔️ Machu Picchu|🥔 a burgonya őshazája',CL:'🗿 a Húsvét-sziget kőszobrai|📏 nagyon hosszú és keskeny|🏔️ Andok',CO:'☕ kávé|💚 smaragdok|💐 virágok',VE:'🏞️ Angel-vízesés, a legmagasabb|🛢️ kőolaj|⚾ baseball',EC:'🐢 Galápagos-teknősök|🌍 az Egyenlítőről kapta a nevét|🍌 banán',BO:'🧂 Uyuni-sósivatag|🦙 lámák|🏔️ Titicaca-tó',UY:'🧉 matétea|⚽ az első foci-vb győztese|🐄 marhák',PA:'🚢 Panama-csatorna|🌎 két óceán között|🐸 aranybéka',CR:'🦥 lajhárok|🌋 vulkánok|🦜 tukánok',GT:'🛕 maja piramisok|🦜 quetzal madár|🌋 vulkánok',BS:'🐷 úszó malacok|🏝️ 700 sziget|🐠 korallzátonyok',IL:'🌊 Holt-tenger, amiben nem lehet elsüllyedni|🍊 Jaffa narancs|🏜️ Negev-sivatag',JO:'🏛️ Petra, a sziklába vájt város|🐪 Vádi Rum-sivatag|🌊 Holt-tenger',IR:'🧶 perzsaszőnyeg|🐈 perzsamacska|🌸 sáfrány',IQ:'🏛️ az ősi Mezopotámia|🌴 datolyapálmák|🛢️ kőolaj',KZ:'🚀 Bajkonur űrrepülőtér|🍎 az alma őshazája|🐎 lovas nép',MN:'🐎 lovasok|⛺ jurták|🏜️ Góbi-sivatag',UZ:'🕌 Szamarkand kék kupolái|🍈 dinnye|🧵 a Selyemút',PK:'🏔️ K2 hegycsúcs|🏏 krikett|🧂 rózsaszín himalájai só',NP:'🏔️ Mount Everest|🚩 nem téglalap alakú zászló|🙏 Buddha szülőhelye',SG:'🦁 oroszlánfejű sellőszobor|🏙️ felhőkarcolók|🌳 kertváros',MY:'🏙️ Petronas-ikertornyok|🦧 orangutánok|🌴 esőerdők',TW:'🧋 buborék tea|🏙️ Taipei 101 torony|💻 számítógép-chipek',KH:'🛕 Angkor Vat temploma|🍚 rizs|🐘 elefántok',LK:'🍵 ceyloni tea|🐘 elefántok|🏝️ csepp alakú sziget',MV:'🏝️ apró korallszigetek|🐠 búvárkodás|🌊 kristálytiszta tenger',GE:'🍇 a bor őshazája|🏔️ Kaukázus|🧀 hacsapuri sajtos kenyér',AM:'🍑 sárgabarack|⛰️ az Ararát a jelképe|⛪ ősi kolostorok',AZ:'🔥 a tűz földje|🛢️ kőolaj|🎨 színes szőnyegek',QA:'⚽ a 2022-es foci-vb|🏜️ sivatag|🏙️ felhőkarcolók',LB:'🌲 cédrusfa a zászlón|🧆 falafel|🏛️ ősi föníciai városok',GL:'🧊 hatalmas jégtakaró|🐻\u200d❄️ jegesmedve|🛶 kajak',MT:'🛡️ máltai lovagok|🏝️ apró szigetország|🌊 Kék Lagúna',VA:'⛪ Szent Péter-bazilika|👴 a pápa otthona|📏 a világ legkisebb országa',MC:'🏎️ Forma–1 futam a városban|🛥️ luxusjachtok|👑 hercegség',CY:'🏝️ Aphrodité szigete|🧀 halloumi sajt|☀️ sok napsütés',BG:'🌹 rózsaolaj|🥛 joghurt|🏖️ Fekete-tenger',BA:'🌉 mostari Öreg híd|🥟 burek|⛰️ hegyek',ME:'⛰️ Fekete-hegyek|🌊 Kotori-öböl|🏖️ Adriai-tenger',AL:'🦅 kétfejű sas|🏖️ albán riviéra|🛖 sok régi bunker',MK:'🏞️ Ohridi-tó|🙏 Teréz anya szülővárosa Szkopje|🍅 ajvár',LT:'🏀 kosárlabda|🟡 borostyánkő|🏰 Traki vár',EE:'💻 itt készült a Skype|🧖 szauna|🌲 erdők',BY:'🦬 európai bölény|🥔 burgonya|🌲 ősi erdők',FJ:'🏉 rögbi|🏝️ trópusi szigetek|🌺 virágfüzérek',PG:'🦜 paradicsommadarak|🗣️ több mint 800 nyelv|🌳 esőerdők'};
+// Lakosság millió főben (kb. 2024-es becslések)
+const POP={AD:.08,AT:9.1,BE:11.8,BA:3.2,BG:6.4,BY:9.2,HR:3.9,CY:1.3,CZ:10.9,DK:5.9,EE:1.37,FI:5.6,FR:68.4,DE:84.5,GR:10.4,HU:9.6,IS:.39,IE:5.3,IT:59,LV:1.87,LI:.04,LT:2.86,LU:.67,MT:.55,MD:2.4,MC:.039,ME:.62,NL:17.9,MK:1.83,NO:5.55,PL:36.6,PT:10.6,RO:19,RU:146,SM:.034,RS:6.6,SK:5.4,SI:2.12,ES:48.6,SE:10.6,CH:8.9,UA:37,GB:68.3,VA:.0008,AL:2.4,XK:1.6,
+AF:42,AM:3,AZ:10.2,BH:1.6,BD:173,BT:.79,BN:.46,KH:17.6,CN:1409,GE:3.7,IN:1441,ID:281,IR:90,IQ:46,IL:9.9,JP:124,JO:11.5,KZ:20,KW:4.9,KG:7.2,LA:7.7,LB:5.8,MY:34.3,MV:.52,MN:3.5,MM:54.5,NP:29.7,KP:26.2,OM:5.3,PK:245,PS:5.4,PH:115,QA:2.9,SA:33.5,SG:5.9,KR:51.7,LK:22,SY:23.6,TW:23.4,TJ:10.3,TH:71.7,TL:1.4,TR:85.5,TM:7.5,AE:10.9,UZ:36.8,VN:101,YE:39.4,
+DZ:46.3,AO:37.9,BJ:14.1,BW:2.7,BF:23.5,BI:13.6,CV:.52,CM:29.1,CF:5.9,TD:19.3,KM:.87,CG:6.3,CD:109,CI:31.9,DJ:1.15,EG:114,GQ:1.9,ER:3.7,SZ:1.24,ET:129,GA:2.5,GM:2.8,GH:34.4,GN:14.5,GW:2.2,KE:56,LS:2.3,LR:5.6,LY:7.4,MG:31.2,MW:21.7,ML:23.3,MR:5.1,MU:1.27,MA:38,MZ:34.6,NA:3,NE:27.2,NG:229,RW:14.3,ST:.23,SN:18.5,SC:.13,SL:8.8,SO:18.7,ZA:63,SS:11.9,SD:50,TZ:68.6,TG:9.5,TN:12.3,UG:49.9,ZM:21.1,ZW:16.6,
+AG:.094,BS:.41,BB:.28,BZ:.41,CA:41,CR:5.2,CU:11,DM:.067,DO:11.4,SV:6.3,GD:.127,GT:18.4,HT:11.8,HN:10.6,JM:2.8,MX:130,NI:7,PA:4.5,KN:.047,LC:.18,VC:.1,TT:1.5,US:340,GL:.056,
+AR:46,BO:12.4,BR:212,CL:19.7,CO:52.9,EC:18.1,GY:.83,PY:6.9,PE:34.2,SR:.63,UY:3.4,VE:28.4,
+AU:27.2,FJ:.93,KI:.13,MH:.04,FM:.11,NR:.012,NZ:5.3,PW:.018,PG:10.3,WS:.22,SB:.8,TO:.1,VU:.33};
+const COUNTRIES=RAW.split('\n').map(l=>{const [id,iso,name,cont,cap]=l.split('|');return {id,iso,name,cont,cap,tier:(TIERS.findIndex(t=>t.includes(iso))+1)||4,pop:POP[iso]||0,flag:String.fromCodePoint(...[...iso].map(ch=>0x1F1E6+ch.charCodeAt(0)-65))}});
+const byId=new Map(COUNTRIES.map(c=>[c.id,c])), byIso=new Map(COUNTRIES.map(c=>[c.iso,c]));
+const twin=(a,b)=>TWINS.includes(a.iso+','+b.iso)||TWINS.includes(b.iso+','+a.iso);
+
+/* ================= SEGÉDEK ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const any=a=>a[rnd(a.length)];
+const needArt=n=>/(szigetek|Köztársaság|Királyság|Államok|Emírségek|Közösség)$/.test(n)||n==='Vatikán';
+const nev=c=>needArt(c.name)?(/^[AÁEÉIÍOÓÖŐUÚÜŰ]/.test(c.name)?'az ':'a ')+c.name:c.name;
+const Cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmtPop=m=>m>=10?`kb. ${Math.round(m).toLocaleString('hu-HU')} millió`:m>=1?`kb. ${(Math.round(m*10)/10).toLocaleString('hu-HU')} millió`:m>=.01?`kb. ${(Math.round(m*100)*10).toLocaleString('hu-HU')} ezer`:`kb. ${Math.round(m*1e6/100)*100||Math.round(m*1e6)}`;
+const fmtArea=a=>{const r=a<1000?Math.round(a):a<100000?Math.round(a/100)*100:Math.round(a/1000)*1000;return r.toLocaleString('hu-HU')+' km²'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- rajzok ---------- */
+const AV={
+ fox:'<path d="M10 8L26 22 14 32Z" fill="#ff8a3d"/><path d="M54 8L38 22 50 32Z" fill="#ff8a3d"/><circle cx="32" cy="37" r="22" fill="#ff8a3d"/><path d="M11 40Q32 30 53 40 48 59 32 59 16 59 11 40Z" fill="#fff"/><circle cx="24" cy="35" r="3.3" fill="#2b2b2b"/><circle cx="40" cy="35" r="3.3" fill="#2b2b2b"/><ellipse cx="32" cy="45" rx="4" ry="3" fill="#2b2b2b"/>',
+ panda:'<circle cx="14" cy="16" r="9" fill="#2b2b2b"/><circle cx="50" cy="16" r="9" fill="#2b2b2b"/><circle cx="32" cy="36" r="24" fill="#fff" stroke="#ddd" stroke-width="2"/><ellipse cx="22" cy="34" rx="6" ry="8" fill="#2b2b2b" transform="rotate(-25 22 34)"/><ellipse cx="42" cy="34" rx="6" ry="8" fill="#2b2b2b" transform="rotate(25 42 34)"/><circle cx="23" cy="33" r="2.4" fill="#fff"/><circle cx="41" cy="33" r="2.4" fill="#fff"/><ellipse cx="32" cy="46" rx="4" ry="3" fill="#2b2b2b"/>',
+ frog:'<circle cx="20" cy="18" r="10" fill="#5ccf5c"/><circle cx="44" cy="18" r="10" fill="#5ccf5c"/><ellipse cx="32" cy="40" rx="26" ry="20" fill="#5ccf5c"/><circle cx="20" cy="18" r="6" fill="#fff"/><circle cx="44" cy="18" r="6" fill="#fff"/><circle cx="21" cy="19" r="3" fill="#2b2b2b"/><circle cx="43" cy="19" r="3" fill="#2b2b2b"/><path d="M18 42Q32 54 46 42" stroke="#2b6b2b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="13" cy="40" r="4" fill="#ff9bb3"/><circle cx="51" cy="40" r="4" fill="#ff9bb3"/>',
+ cat:'<path d="M10 10L24 22 12 32Z" fill="#ffc34d"/><path d="M54 10L40 22 52 32Z" fill="#ffc34d"/><circle cx="32" cy="37" r="22" fill="#ffc34d"/><path d="M26 18l2 8M32 16v9M38 18l-2 8" stroke="#e59a1a" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="37" rx="3" ry="4" fill="#2b2b2b"/><ellipse cx="40" cy="37" rx="3" ry="4" fill="#2b2b2b"/><path d="M29 44h6l-3 3Z" fill="#ff7b9c"/><path d="M8 45l14 1M8 51l14-2M56 45l-14 1M56 51l-14-2" stroke="#8a5a00" stroke-width="1.6" stroke-linecap="round"/>',
+ owl:'<path d="M12 9L22 20 12 25Z" fill="#9c6b3f"/><path d="M52 9L42 20 52 25Z" fill="#9c6b3f"/><circle cx="32" cy="37" r="24" fill="#9c6b3f"/><path d="M16 50Q32 62 48 50Q40 44 32 46Q24 44 16 50Z" fill="#d9b38c"/><circle cx="22" cy="33" r="10" fill="#fff"/><circle cx="42" cy="33" r="10" fill="#fff"/><circle cx="22" cy="33" r="5" fill="#2b2b2b"/><circle cx="42" cy="33" r="5" fill="#2b2b2b"/><circle cx="24" cy="31" r="1.6" fill="#fff"/><circle cx="44" cy="31" r="1.6" fill="#fff"/><path d="M28 42h8l-4 8Z" fill="#ffb02e"/>',
+ peng:'<circle cx="32" cy="34" r="25" fill="#263a5e"/><path d="M32 22C20 14 10 26 14 40 18 54 46 54 50 40 54 26 44 14 32 22Z" fill="#fff"/><circle cx="24" cy="33" r="3.3" fill="#2b2b2b"/><circle cx="40" cy="33" r="3.3" fill="#2b2b2b"/><path d="M26 40h12l-6 7Z" fill="#ff9f1c"/><circle cx="18" cy="42" r="3.5" fill="#ff9bb3"/><circle cx="46" cy="42" r="3.5" fill="#ff9bb3"/>'};
+const AVN={fox:'Róka',panda:'Panda',frog:'Béka',cat:'Cica',owl:'Bagoly',peng:'Pingvin'};
+const av=(k,cls='av')=>`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">${AV[k]||AV.fox}</svg>`;
+const HEART='<path d="M12 21s-7.5-4.6-9.8-9.2A5.6 5.6 0 0 1 12 5.7a5.6 5.6 0 0 1 9.8 6.1C19.5 16.4 12 21 12 21z"/>';
+const IC={
+ flag:'<path d="M12 6v40" stroke="#6b4f3a" stroke-width="4" stroke-linecap="round"/><path d="M14 8q8-5 16 0t16 0v20q-8 5-16 0t-16 0z" fill="#ff5d73"/><path d="M14 15q8-5 16 0t16 0v7q-8 5-16 0t-16 0z" fill="#fff"/>',
+ globe:'<circle cx="26" cy="26" r="21" fill="#3cb2f0"/><path d="M12 16q6-6 12-2t2 10-8 6-6-14zM30 8q8 2 12 10-6 2-8 8t-6-2 2-16zM28 34q6-2 10 2t-6 9q-6-4-4-11z" fill="#9ee27a"/><circle cx="26" cy="26" r="21" fill="none" stroke="#1d6fa5" stroke-width="2"/>',
+ pin:'<path d="M26 48s-15-15-15-27a15 15 0 0 1 30 0c0 12-15 27-15 27z" fill="#ff5a1f"/><circle cx="26" cy="21" r="6" fill="#fff"/>',
+ abc:'<rect x="3" y="10" width="46" height="32" rx="10" fill="#7c5cff"/><text x="26" y="33" font-family="Baloo 2" font-weight="700" font-size="17" fill="#fff" text-anchor="middle">Abc</text>',
+ brush:'<path d="M8 30q10-16 20-8t18-10" stroke="#ff5d8f" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="30" y="20" width="8" height="26" rx="3" fill="#6b4f3a" transform="rotate(35 34 33)"/><path d="M27 15l8 6-4 6-8-6z" fill="#ffc93c"/>',
+ trio:'<g transform="translate(0 6)"><rect x="2" y="4" width="20" height="14" rx="3" fill="#ff5d73"/><rect x="2" y="8.6" width="20" height="4.6" fill="#fff"/><rect x="27" y="2" width="20" height="14" rx="3" fill="#3b82f6"/><path d="M27 9h20" stroke="#ffc93c" stroke-width="4"/><rect x="14" y="22" width="22" height="15" rx="3" fill="#1fbf5b"/><circle cx="25" cy="29.5" r="4.5" fill="#fff"/></g>',
+ yn:'<circle cx="16" cy="26" r="13" fill="#1fbf5b"/><path d="M10 26l4 4 8-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="26" r="13" fill="#ef4444"/><path d="M31 21l10 10M41 21L31 31" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+ big:'<rect x="6" y="28" width="14" height="18" rx="4" fill="#1e9be8"/><rect x="30" y="8" width="16" height="38" rx="4" fill="#ff5a1f"/><path d="M4 47h44" stroke="#1d2b4f" stroke-width="3" stroke-linecap="round"/>',
+ pop:'<circle cx="14" cy="20" r="6" fill="#1e9be8"/><path d="M4 44q0-14 10-14t10 14z" fill="#1e9be8"/><circle cx="38" cy="20" r="6" fill="#ff5a1f"/><path d="M28 44q0-14 10-14t10 14z" fill="#ff5a1f"/><circle cx="26" cy="14" r="7" fill="#1fbf5b"/><path d="M14 46q0-18 12-18t12 18z" fill="#1fbf5b"/>',
+ city:'<path d="M6 46V24h10v22M18 46V10h12v36M32 46V18h14v28" fill="#7c5cff"/><path d="M24 10V4" stroke="#7c5cff" stroke-width="3"/><g fill="#ffe07d"><rect x="21" y="16" width="3" height="4"/><rect x="25" y="16" width="3" height="4"/><rect x="21" y="24" width="3" height="4"/><rect x="25" y="24" width="3" height="4"/><rect x="36" y="24" width="3" height="4"/><rect x="40" y="24" width="3" height="4"/><rect x="9" y="30" width="3" height="4"/></g><path d="M3 46h46" stroke="#1d2b4f" stroke-width="3" stroke-linecap="round"/>',
+ lupe:'<circle cx="21" cy="21" r="14" fill="#fff6c2" stroke="#1d2b4f" stroke-width="4"/><path d="M31 31l13 13" stroke="#1d2b4f" stroke-width="6" stroke-linecap="round"/><path d="M14 18q3-6 9-6" stroke="#ffb02e" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ arr:'<path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
+const ic=k=>`<svg viewBox="0 0 52 52" aria-hidden="true">${IC[k]}</svg>`;
+const arrow=`<svg class="arr" viewBox="0 0 24 24" aria-hidden="true">${IC.arr}</svg>`;
+const SPK='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const BULB='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#fff6c2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+/* ================= HANG ================= */
+let actx=null;
+function tone(f,t,d,type='triangle',g=.14){if(!S.set.snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain(),t0=actx.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(v).connect(actx.destination);o.start(t0);o.stop(t0+d+.05)}catch(e){}}
+const sfx={ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.22))},bad(){tone(240,0,.25,'sawtooth',.07);tone(170,.2,.4,'sawtooth',.07)},near(){tone(523,0,.18);tone(494,.16,.3)},pop(){tone(740+rnd(300),0,.12,'sine',.12)},deal(){tone(392,0,.1,'square',.04)},win(){[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3))}};
+let huVoice=null;
+function voices(){try{huVoice=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null;$('#o-spk-l').hidden=!huVoice}catch(e){}}
+try{voices();speechSynthesis.onvoiceschanged=voices}catch(e){}
+function say(t){if(!S.set.spk||!huVoice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=huVoice;u.lang='hu-HU';u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+
+/* ================= KONFETTI ================= */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=60,x=innerWidth/2,y=innerHeight/3){if(reduce)return;const cols=['#ff5d73','#ffc93c','#1fbf5b','#3cb2f0','#7c5cff','#ff8a3d'];for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:6+Math.random()*8,h:4+Math.random()*6,c:any(cols),l:90+rnd(40)});if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cv.width=innerWidth;cv.height=innerHeight;parts=parts.filter(p=>p.l>0);for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1900)}
+
+/* ================= ÁLLAPOT ================= */
+// Játékosok (név + figura) sütiben; ha a süti nem elérhető, localStorage-ban.
+const ck={get(k){try{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?JSON.parse(decodeURIComponent(m[1])):null}catch(e){return null}},
+ set(k,v){try{document.cookie=`${k}=${encodeURIComponent(JSON.stringify(v))}; max-age=31536000; path=/; ${location.protocol==='https:'?'SameSite=None; Secure; Partitioned':'SameSite=Lax'}`}catch(e){}}};
+const DEFP={names:['Soma','Apa'],avs:['fox','frog']};
+function loadPlayers(){const p=ck.get('zv-players')||store.get('zv-players',null)||DEFP;return {names:[0,1].map(i=>typeof (p.names||[])[i]==='string'?p.names[i]:DEFP.names[i]),avs:[0,1].map(i=>(p.avs||[])[i]||DEFP.avs[i])}}
+function savePlayers(){const p={names:S.set.names.slice(0,2),avs:S.set.avs.slice(0,2)};ck.set('zv-players',p);store.set('zv-players',p)}
+const S={set:Object.assign({n:2,cont:'W',diff:0,rounds:5,snd:true,spk:true},store.get('zv-set',{}),loadPlayers()),game:null};
+const COLORS=['var(--p1)','var(--p2)'];
+let miss=store.get('zv-miss',{});
+let playable=[],ready=false;
+
+/* ================= TÉRKÉP ================= */
+const svg=d3.select('#map'),gz=svg.select('#gz'),box=$('#mapbox');
+let W=0,H=0,proj,path,tiny=[],onMap=null,region=REGIONS[0];
+const zoom=d3.zoom().scaleExtent([.6,30]).clickDistance(7).on('zoom',e=>{gz.attr('transform',e.transform);placeSS(e.transform.k)});
+svg.call(zoom).on('dblclick.zoom',null);
+function boxGeo(b){const pts=[];for(let x=b[0];x<=b[2];x+=4)pts.push([x,b[1]],[x,b[3]]);for(let y=b[1];y<=b[3];y+=4)pts.push([b[0],y],[b[2],y]);return {type:'MultiPoint',coordinates:pts}}
+const inReg=c=>region.k==='W'||c.cont===region.k;
+function layout(){
+ W=box.clientWidth;H=box.clientHeight;if(!W||!H||!ready)return;
+ const b=region.box;proj=d3.geoNaturalEarth1().rotate([region.rot??-(b[0]+b[2])/2,0]).fitExtent([[14,14],[W-14,H-14]],boxGeo(b));
+ path=d3.geoPath(proj);
+ gz.select('.grat').attr('d',path(d3.geoGraticule10()));
+ gz.select('.bgl').selectAll('path').data(BG).join('path').attr('class','bg').attr('d',path);
+ gz.select('.cty').selectAll('path').data(playable,d=>d.id).join('path').attr('d',d=>path(d.feature)).each(function(d){this.classList.toggle('off',!inReg(d));this.classList.add('c','col'+d.col)});
+ tiny=[];for(const c of playable){const bb=path.bounds(c.main);c.pc=proj(c.center);c.sz=Math.max(bb[1][0]-bb[0][0],bb[1][1]-bb[0][1]);c.tiny=c.sz<4.5&&inReg(c)&&(!S.game||S.game.pool.includes(c.id));if(c.tiny)tiny.push(c)}
+ gz.select('.dots').selectAll('g').data(tiny,d=>d.id).join(en=>{const g=en.append('g').attr('class','ss');g.append('circle').attr('r',5.5).attr('class',d=>'c dotc col'+d.col);return g}).attr('data-x',d=>d.pc[0]).attr('data-y',d=>d.pc[1]);
+ gz.select('.fx').selectAll('[data-lon]').each(function(){const p=proj([+this.dataset.lon,+this.dataset.lat]);this.dataset.x=p[0];this.dataset.y=p[1];if(this.classList.contains('geo')){this.setAttribute('cx',p[0]);this.setAttribute('cy',p[1]);this.setAttribute('r',this.dataset.r*W)}});
+ gz.select('.fx').selectAll('line').each(function(){const a=proj(JSON.parse(this.dataset.a)),b2=proj(JSON.parse(this.dataset.b));d3.select(this).attr('x1',a[0]).attr('y1',a[1]).attr('x2',b2[0]).attr('y2',b2[1])});
+ placeSS(d3.zoomTransform(svg.node()).k);
+}
+function placeSS(k){gz.selectAll('.ss').attr('transform',function(){return `translate(${this.dataset.x},${this.dataset.y}) scale(${1/k})`})}
+let rsT;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(layout,60)}).observe(box);
+const els=id=>gz.selectAll('.c').filter(d=>d&&d.id===id);
+function clearMap(){gz.selectAll('.c').classed('hi ok bad miss p0 p1 pa pb',false);gz.select('.fx').selectAll('*').remove();svg.classed('dim',false).classed('clicky',false);onMap=null}
+function mark(id,cls,on=true){els(id).classed(cls,on)}
+function deco(c,html,ll){const p=ll||c.center,q=proj(p);const g=gz.select('.fx').append('g').attr('class','ss').attr('data-lon',p[0]).attr('data-lat',p[1]).attr('data-x',q[0]).attr('data-y',q[1]).html(html);placeSS(d3.zoomTransform(svg.node()).k);return g}
+function label(c,cls=''){return deco(c,`<g class="lab ${cls}"><text y="-14">${esc(c.name)}</text></g>`)}
+function ring(c,soft){return deco(c,`<circle class="ring${soft?' soft':''}" r="22"/>`)}
+// A súgókör a térképhez van rögzítve: nagyításkor vele együtt nő, így mindig ugyanazt a területet jelöli.
+function hintArea(c){const o=proj(c.center),r=Math.max(c.sz*1.5,34),a=Math.random()*6.28,q=[o[0]+Math.cos(a)*r*.5,o[1]+Math.sin(a)*r*.5],ll=proj.invert(q);
+ gz.select('.fx').append('circle').attr('class','hint geo').attr('data-lon',ll[0]).attr('data-lat',ll[1]).attr('data-r',r/W).attr('cx',q[0]).attr('cy',q[1]).attr('r',r);
+ const k=Math.max(.6,Math.min(6,.8*Math.min(W,H)/(r*2.6)));if(k>d3.zoomTransform(svg.node()).k)svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-q[0],-q[1]))}
+function fitBox(b){if(region.k==='W')b=[Math.max(b[0],-168),b[1],Math.min(b[2],179),b[3]];const ps=boxGeo(b).coordinates.map(p=>proj(p));const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const k=Math.max(.6,Math.min(8,.95/Math.max((x1-x0)/W,(y1-y0)/H)));svg.transition().duration(800).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2))}
+function line(a,b){const p=proj(a.center),q=proj(b.center);gz.select('.fx').append('line').attr('class','ln').attr('data-a',JSON.stringify(a.center)).attr('data-b',JSON.stringify(b.center)).attr('x1',p[0]).attr('y1',p[1]).attr('x2',q[0]).attr('y2',q[1])}
+function resetView(d=600){svg.transition().duration(d).call(zoom.transform,d3.zoomIdentity)}
+function fit(cs,maxK=8,minPx=0){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of cs){const b=path.bounds(c.main);x0=Math.min(x0,b[0][0]);y0=Math.min(y0,b[0][1]);x1=Math.max(x1,b[1][0]);y1=Math.max(y1,b[1][1])}
+ const cxm=(x0+x1)/2,cym=(y0+y1)/2,w=Math.max(x1-x0,minPx),h=Math.max(y1-y0,minPx*H/W);
+ const k=Math.max(.6,Math.min(maxK,.8/Math.max(w/W,h/H)));svg.transition().duration(800).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-cxm,-cym))}
+function spotlight(c){svg.classed('dim',true);mark(c.id,'hi');if(c.sz<14)ring(c);if(c.sz<W/9)fit([c],7,c.sz*5+30);else resetView()}
+function revealFit(cs){const small=cs.some(c=>c.sz<30);if(small||cs.length>1)fit(cs,6,small?110:0)}
+svg.on('click',ev=>{if(!onMap||!ready)return;const t=d3.zoomTransform(svg.node());const [x,y]=t.invert(d3.pointer(ev,svg.node()));
+ let best=null,bd=13/t.k;for(const c of tiny){const d=Math.hypot(c.pc[0]-x,c.pc[1]-y);if(d<bd){bd=d;best=c}}
+ const dat=ev.target.__data__;let c=best||(dat&&dat.id&&byId.has(dat.id)&&dat.main?dat:null);
+ if(Q.cands){onMap(c,[x,y],t.k);return}
+ if(!c){toast(dat?'Ez a terület most nincs a játékban.':'Ez víz! Bökj egy országra.');return}
+ onMap(c)});
+$('#zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);
+$('#zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);
+$('#zhome').onclick=()=>resetView();
+
+/* ================= ADATFELDOLGOZÁS ================= */
+let BG=[];
+// A world-atlas a Krímet Oroszországhoz rajzolja; nemzetközileg elismerten Ukrajna része, ezért átkerül oda.
+function fixCrimea(topo,geoms){
+ const ru=geoms.find(g=>g.id==='643'),ua=geoms.find(g=>g.id==='804');
+ const i=ru.arcs.findIndex(a=>d3.geoContains(topojson.feature(topo,{type:'Polygon',arcs:a}),[34.1,45.2]));if(i<0)return;
+ const [arcs]=ru.arcs.splice(i,1);Object.assign(ua,topojson.mergeArcs(topo,[ua,{type:'Polygon',arcs}]));
+}
+function build(topo){
+ const geoms=topo.objects.countries.geometries.filter(g=>g.type);
+ fixCrimea(topo,geoms);
+ const fix={'Kosovo':'XK','N. Cyprus':'196','Somaliland':'706'};
+ geoms.forEach(g=>{const f=fix[g.properties&&g.properties.name];if(f)g.id=f});
+ const live=geoms.filter(g=>g.id!=='010');
+ const polys=[];
+ for(const g of live){if(!byId.has(g.id))continue;const list=g.type==='Polygon'?[g.arcs]:g.arcs;for(const a of list){polys.push({id:g.id,arcs:a,area:d3.geoArea(topojson.feature(topo,{type:'Polygon',arcs:a}))})}}
+ for(const c of COUNTRIES){const gs=live.filter(g=>g.id===c.id);if(!gs.length){c.missing=true;continue}
+  c.feature=gs.length>1?{type:'Feature',geometry:topojson.merge(topo,gs)}:topojson.feature(topo,gs[0]);
+  const mp=polys.filter(p=>p.id===c.id).sort((a,b)=>b.area-a.area)[0];c.mainArcs=mp.arcs;
+  c.main=topojson.feature(topo,{type:'Polygon',arcs:mp.arcs});c.area=d3.geoArea(c.feature)*6371*6371;c.center=d3.geoCentroid(c.main)}
+ playable=COUNTRIES.filter(c=>!c.missing);
+ const full=live.map(g=>({type:g.type,arcs:g.arcs,id:g.id}));
+ const mains=playable.map(c=>({type:'Polygon',arcs:c.mainArcs,id:c.id,m:1}));
+ const all=[...full,...mains],nb=topojson.neighbors(all);
+ playable.forEach((c,i)=>{const s=new Set();for(const j of nb[full.length+i]){const o=all[j];if(!o.m&&o.id!==c.id&&byId.has(o.id))s.add(o.id)}c.nb=[...s]});
+ const adj=new Map(playable.map(c=>[c.id,new Set()]));
+ full.forEach((g,i)=>{if(!adj.has(g.id))return;for(const j of nb[i]){const o=all[j];if(!o.m&&o.id!==g.id&&adj.has(o.id)){adj.get(g.id).add(o.id);adj.get(o.id).add(g.id)}}});
+ [...playable].sort((a,b)=>adj.get(b.id).size-adj.get(a.id).size).forEach(c=>{const used=new Set([...adj.get(c.id)].map(id=>byId.get(id).col));let k=(c.iso.charCodeAt(0)+c.iso.charCodeAt(1))%6;for(let t=0;t<6&&used.has(k);t++)k=(k+1)%6;c.col=k});
+ BG=live.filter(g=>!byId.has(g.id)).map(g=>topojson.feature(topo,g));
+ // poster map
+ const bw=$('#bgw'),pw=bw.clientWidth||600,ph=bw.clientHeight||500;
+ const pp=d3.geoNaturalEarth1().rotate([-11,0]).fitExtent([[0,0],[pw,ph]],boxGeo([-180,-56,180,83]));
+ d3.select(bw).attr('viewBox',`0 0 ${pw} ${ph}`).append('path').attr('d',d3.geoPath(pp)(topojson.merge(topo,live)));
+}
+
+/* ================= KÉRDÉS-VÁLASZTÓK ================= */
+function poolFor(cont=S.set.cont,diff=S.set.diff){const reg=playable.filter(c=>cont==='W'||c.cont===cont),d=DIFF[diff];let t=d.max,p;
+ do{p=reg.filter(c=>c.tier<=t);t++}while(p.length<Math.min(d.min,reg.length)&&t<=4);return p}
+let recent=[];
+// Súlyozott sorsolás: a könnyebb szinten az ismert országok sokkal gyakoribbak, az elrontottak visszatérnek.
+function pickC(ok=()=>true,avoid=[],easier=false){const P=G().pool.map(id=>byId.get(id)).filter(c=>ok(c)&&!avoid.includes(c.id));let cand=P.filter(c=>!recent.includes(c.id));if(cand.length<2)cand=P;if(!cand.length)return null;
+ const tw=TW[Math.max(0,G().diff-(easier?1:0))];const w=cand.map(c=>tw[c.tier-1]*(1+1.5*Math.min(miss[c.id]||0,3)));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}
+ const c=cand[Math.min(i,cand.length-1)];recent.push(c.id);recent=recent.slice(-Math.min(18,Math.floor(P.length*.6)));return c}
+function others(c,n,key='iso'){const out=[],seen=new Set([c[key]]),d=G().diff;const okAdd=x=>{if(!x||x.id===c.id||seen.has(x[key])||twin(x,c)||out.some(o=>twin(o,x)))return;out.push(x);seen.add(x[key])};
+ if(d===2&&key==='iso'&&CONF[c.iso])shuffle(CONF[c.iso].split(' ')).forEach(i=>out.length<Math.ceil(n/2)&&okAdd(byIso.get(i)&&!byIso.get(i).missing?byIso.get(i):null));
+ const P=G().pool.map(id=>byId.get(id)),mix=a=>d===0?shuffle(a).sort((x,y)=>x.tier-y.tier):shuffle(a);
+ for(const src of [P.filter(x=>x.cont===c.cont),playable.filter(x=>x.cont===c.cont&&x.tier<=DIFF[d].max+1),P,playable])for(const x of mix(src)){if(out.length>=n)break;okAdd(x)}
+ return out}
+
+/* ================= JÁTÉKMÓDOK ================= */
+const MODES={
+ flag2map:{t:'Zászlóból térkép',d:'Megmutatom a zászlót – bökj rá az országra a térképen!',art:['flag','pin'],pts:100},
+ name2map:{t:'Országkereső',d:'Megmondom az ország nevét – keresd meg a térképen!',art:['abc','pin'],pts:100},
+ map2flag:{t:'Melyik a zászlója?',d:'Villog egy ország a térképen – válaszd ki a zászlaját!',art:['globe','flag'],pts:80},
+ flag2name:{t:'Kié ez a zászló?',d:'Több ország világít a térképen – bökj arra, amelyiké a zászló!',art:['flag','globe'],pts:70},
+ capital:{t:'Fővárosok',d:'Megmondom a fővárost – keresd meg a térképen az országát!',art:['city','pin'],pts:90},
+ clues:{t:'Mi jellemző rá?',d:'Elefánt, piramis, pizza… Találd ki a jelekből, melyik országra gondolok!',art:['lupe','pin'],pts:90,ok:()=>G().pool.filter(id=>CLUES[byId.get(id).iso]).length>=5},
+ neighbors:{t:'Szomszéd-festő',d:'Megmondom az országot, de nem mutatom meg – fesd ki az összes szomszédját!',art:['globe','brush'],pts:40,ok:()=>G().pool.filter(id=>byId.get(id).nb.length>1).length>=4},
+ trio:{t:'Zászló-trió',d:'Három zászló – keresd meg az országaikat! Kettő már elég a győzelemhez.',art:['trio','pin'],pts:150,ok:()=>G().pool.length>=6},
+ truefalse:{t:'Igaz vagy hamis?',d:'Ennek a villogó országnak ez a zászlaja? Döntsd el gyorsan!',art:['yn'],pts:60},
+ bigger:{t:'Hol laknak többen?',d:'Két ország világít a térképen – bökj arra, ahol több ember él!',art:['pop'],pts:70}};
+const modeArt=m=>MODES[m].art.map(ic).join(MODES[m].art.length>1?arrow:'');
+
+const G=()=>S.game;
+const curP=()=>G().players[G().turn];
+let Q={};
+
+function header(){const g=G();$('#pl').innerHTML=g.players.map((p,i)=>`<div class="pbox${g.players.length>1&&i===g.turn?' on':''}" style="--pc:${COLORS[i]}">${av(p.av)}<div><b>${esc(p.name)}</b><div class="hearts">${[0,1,2,3,4].map(h=>`<svg viewBox="0 0 24 24" class="${h<p.lives?'h1':'h0'}${h===p.lives&&p.justLost?' lost':''}">${HEART}</svg>`).join('')}</div>${p.streak>=2?`<div class="streak">${p.streak}-es sorozat!</div>`:''}</div><div class="pts">${p.score}<small>pont</small></div></div>`).join('');
+ g.players.forEach(p=>p.justLost=false);
+ $('#rinfo').textContent=`${g.round}/${g.rounds}. kör · ${MODES[g.mode]?MODES[g.mode].t:''}`;sndIcon()}
+function sndIcon(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d2b4f"/>${S.set.snd?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d2b4f" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l6 6M22 9l-6 6" stroke="#1d2b4f" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`}
+
+function panel(o){const g=G(),p=curP();Q.hint=o.hint||null;Q.used=false;
+ $('#panel').innerHTML=`${g.players.length>1?`<div class="who" style="--pc:${COLORS[g.turn]}">${av(p.av,'')}<span>${esc(p.name)}, te jössz!</span></div>`:''}
+ <div class="mchip">${ic(MODES[g.mode].art.at(-1))}${MODES[g.mode].t} · ${g.q%g.per+1}. kérdés a ${g.per}-ből</div>
+ <h2 class="prompt">${o.prompt}</h2><div class="show">${o.show||''}</div>${o.mid||''}<div class="opts${o.optsCls?' '+o.optsCls:''}" id="opts"></div>
+ <div class="tools">${o.tools||''}${o.hint?`<button class="btn alt" id="hintb">${BULB} Súgó <small style="font:800 12px Nunito;opacity:.7">(fél pont)</small></button>`:''}${o.speak&&huVoice&&S.set.spk?`<button class="btn alt" id="spkb">${SPK} Halld</button>`:''}</div><div id="fbx"></div>`;
+ if(o.hint)$('#hintb').onclick=()=>{if(Q.used||Q.done)return;Q.used=true;$('#hintb').disabled=true;o.hint()};
+ if(o.speak){if($('#spkb'))$('#spkb').onclick=()=>say(o.speak);setTimeout(()=>say(o.speak),350)}}
+function choices(items,render,correct,cls,onDone){const box=$('#opts');if(cls)box.className='opts '+cls;
+ box.innerHTML=items.map((it,i)=>`<button class="opt${cls==='fl'?' f':''}" data-i="${i}">${cls==='fl'?'':`<span class="k">${i+1}</span>`}${render(it)}</button>`).join('');
+ Q.keys=i=>{const b=box.querySelector(`[data-i="${i}"]`);b&&b.click()};
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.done)return;const it=items[+b.dataset.i],ok=it===correct;
+  box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(items[+x.dataset.i]===correct)x.classList.add('right')});if(!ok)b.classList.add('wrong');onDone(ok,it)});
+ Q.fifty=()=>{shuffle(items.map((x,i)=>i).filter(i=>items[i]!==correct)).slice(0,2).forEach(i=>box.querySelector(`[data-i="${i}"]`).classList.add('gone'))}}
+const flagBig=c=>`<span class="bigflag flag" role="img" aria-label="zászló">${c.flag}</span>`;
+const fact=c=>`<div class="fact"><span class="flag">${c.flag}</span><div><b>${esc(c.name)}</b><small>Főváros: ${esc(c.cap)}</small><small>${CONT[c.cont]} · ${fmtArea(c.area)}</small>${c.pop?`<small>Lakosság: ${fmtPop(c.pop)}</small>`:''}</div></div>`;
+const km=(a,b)=>Math.round(d3.geoDistance(a.center,b.center)*6371/10)*10;
+
+function askFlag2Map(byName){const c=pickC();Q.c=c;svg.classed('clicky',true);
+ panel(byName?{prompt:'Hol van ez az ország? Bökj rá a térképen!',show:`<div class="bigname">${esc(c.name)}</div>`,hint:()=>hintArea(c),speak:Cap(nev(c))+'. Hol van?'}
+  :{prompt:'Melyik országé ez a zászló? Keresd meg a térképen!',show:flagBig(c),hint:()=>hintArea(c)});
+ onMap=k=>{onMap=null;svg.classed('clicky',false);
+  if(k.id===c.id){mark(c.id,'ok');label(c,'ok');revealFit([c]);finish({kind:'ok',c,text:`Telitalálat, ez ${nev(c)}!`})}
+  else{mark(k.id,'bad');label(k,'bad');mark(c.id,'ok');label(c,'ok');line(k,c);revealFit([c,k]);
+   if(c.nb.includes(k.id))finish({kind:'near',c,text:`Ez ${nev(k)}, ${nev(c)} szomszédja. Nagyon közel jártál!`});
+   else finish({kind:'bad',c,text:`Ez ${nev(k)} volt. ${Cap(nev(c))} innen kb. ${km(k,c).toLocaleString('hu-HU')} km-re van.`})}}}
+function askMap2Flag(){const c=pickC();Q.c=c;spotlight(c);const items=shuffle([c,...others(c,NC[G().diff]-1)]);
+ panel({prompt:'Melyik a villogó ország zászlaja?',hint:()=>Q.fifty()});
+ choices(items,x=>`<span class="flag">${x.flag}</span>`,c,'fl',(ok,x)=>{mark(c.id,'hi',false);mark(c.id,ok?'ok':'bad');label(c,ok?'ok':'');
+  finish(ok?{kind:'ok',c,text:`Igen, ez ${nev(c)} zászlaja!`}:{kind:'bad',c,text:`Te ${nev(x)} zászlaját választottad. A villogó ország: ${nev(c)}.`})})}
+
+// Választás a térképen: a lehetőségek kiemelt, számozott országok (Könnyű szinten a nevük is látszik).
+function candMap(cs,correct,onDone,o={}){Q.cands=[...cs];const names=o.names??G().diff===0,dec=new Map();
+ svg.classed('dim',true).classed('clicky',true);
+ cs.forEach((x,i)=>{mark(x.id,'cand');dec.set(x.id,deco(x,`<g class="num"><circle r="14"/><text y="6">${i+1}</text></g>${names?`<g class="lab"><text y="-21">${esc(x.name)}</text></g>`:''}`))});
+ fit(cs,6,90);
+ const pick=x=>{if(Q.done||!Q.cands||!Q.cands.includes(x))return;Q.cands=null;onMap=null;svg.classed('clicky',false);dec.forEach(g=>g.remove());cs.forEach(y=>mark(y.id,'cand',false));
+  const ok=x===correct;mark(correct.id,'ok');label(correct,'ok');if(!ok){mark(x.id,'bad');label(x,'bad')}onDone(ok,x)};
+ Q.keys=i=>cs[i]&&pick(cs[i]);
+ Q.fifty=()=>{shuffle(cs.filter(x=>x!==correct)).slice(0,cs.length>3?2:1).forEach(x=>{mark(x.id,'cand',false);dec.get(x.id).remove();Q.cands=Q.cands.filter(y=>y!==x)})};
+ onMap=(k,pt,kk)=>{let x=k&&Q.cands.includes(k)?k:null;if(!x){let bd=28/kk;for(const y of Q.cands){const d=Math.hypot(y.pc[0]-pt[0],y.pc[1]-pt[1]);if(d<bd){bd=d;x=y}}}
+  if(!x){toast('Válassz a kiemelt, számozott országok közül!');return}pick(x)};
+ return pick}
+function askFlag2Name(){const c=pickC();Q.c=c;const cs=shuffle([c,...others(c,NC[G().diff]-1)]);
+ panel({prompt:'Melyik kiemelt országé ez a zászló? Bökj rá a térképen!',show:flagBig(c),hint:()=>Q.fifty()});
+ candMap(cs,c,(ok,x)=>finish(ok?{kind:'ok',c,text:`Ügyes! Ez ${nev(c)} zászlaja.`}:{kind:'bad',c,text:`Ez ${nev(x)} volt. A zászló ${nev(c)} zászlaja.`}))}
+function askCapital(){const d=G().diff,give=x=>x.cap.toLowerCase().startsWith(x.name.slice(0,4).toLowerCase());const c=pickC(x=>d===2||!give(x))||pickC();Q.c=c;
+ const cs=shuffle([c,...others(c,NC[d]-1,'cap')]);
+ panel({prompt:`Melyik ország fővárosa ${esc(c.cap)}? Bökj rá a térképen!`,show:`<div class="city">${ic('city')}<div class="bigname">${esc(c.cap)}</div></div>`,hint:()=>Q.fifty(),speak:`Melyik ország fővárosa ${c.cap}?`});
+ candMap(cs,c,(ok,x)=>finish(ok?{kind:'ok',c,text:`Úgy van, ${c.cap} ${nev(c)} fővárosa.`}:{kind:'bad',c,text:`${Cap(nev(x))} fővárosa ${x.cap}. ${c.cap} ${nev(c)} fővárosa.`}))}
+function askClues(){const d=G().diff,c=pickC(x=>CLUES[x.iso]);Q.c=c;const cs=shuffle([c,...others(c,NC[d]-1)]);
+ const cl=CLUES[c.iso].split('|').map(s=>{const i=s.indexOf(' ');return [s.slice(0,i),s.slice(i+1)]});
+ panel({prompt:'Melyik országra gondolok? Bökj rá a térképen!',show:`<div class="clues">${cl.map(([e,t],i)=>`<div class="clue" style="animation-delay:${i*.18}s"><span class="em">${e}</span><span>${esc(t)}</span></div>`).join('')}</div>`,hint:()=>Q.fifty(),speak:cl.map(x=>x[1]).join(', ')});
+ candMap(cs,c,(ok,x)=>finish(ok?{kind:'ok',c,text:`Kitaláltad, ez ${nev(c)}!`}:{kind:'bad',c,text:`Ez ${nev(x)} volt. A helyes válasz: ${c.name}.`}))}
+function askTrueFalse(){const c=pickC();Q.c=c;spotlight(c);const truth=Math.random()<.5,f=truth?c:others(c,1)[0];
+ panel({prompt:'Ennek a villogó országnak ez a zászlaja?',show:flagBig(f)});
+ const box=$('#opts');box.className='opts yn';box.innerHTML=`<button class="opt" data-v="1">Igen, ez az!</button><button class="opt" data-v="0">Nem, ez nem az!</button>`;
+ Q.keys=i=>{const b=box.children[i];b&&b.click()};
+ [...box.children].forEach(b=>b.onclick=()=>{if(Q.done)return;const ans=b.dataset.v==='1',ok=ans===truth;[...box.children].forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===truth)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+  mark(c.id,'hi',false);mark(c.id,ok?'ok':'bad');label(c,ok?'ok':'');
+  const why=truth?`Ez tényleg ${nev(c)} zászlaja volt.`:`Ez ${nev(f)} zászlaja volt, nem ${nev(c)} zászlaja.`;
+  finish({kind:ok?'ok':'bad',c,text:why})})}
+// Hol laknak többen? – lakosság összehasonlítása; Normál/Profi szinten gyakran „meglepő” pár (a kisebb területű a népesebb).
+function askBigger(){const d=G().diff,lo=[2.2,1.5,1.15][d],hi=[40,8,2.5][d],surp=d>0&&Math.random()<.6;let a,b,t=0;
+ const fit=(x,y,sp)=>{const r=Math.max(x.pop,y.pop)/Math.min(x.pop,y.pop);if(r<lo||r>hi)return false;if(!sp)return true;const m=x.pop>y.pop?x:y,n=m===x?y:x;return m.area<n.area};
+ do{a=pickC(x=>x.pop>0);b=a&&pickC(x=>x.pop>0&&fit(x,a,surp&&t<14),[a.id]);t++}while(!b&&t<24);
+ if(!b)b=pickC(x=>x.pop>0&&x.pop!==a.pop,[a.id]);const big=a.pop>b.pop?a:b,sm=big===a?b:a;Q.c=big;
+ panel({prompt:'Melyik országban élnek többen? Bökj rá a térképen!',show:`<div class="duo" id="duo">${[a,b].map((x,i)=>`<button class="opt" data-i="${i}"><span class="k">${i+1}</span><span class="flag">${x.flag}</span><span>${esc(x.name)}</span></button>`).join('')}</div>`});
+ const pick=candMap([a,b],big,(ok,x)=>{$$('#duo .opt').forEach((e,i)=>{e.disabled=true;const y=[a,b][i];if(y===big)e.classList.add('right');else if(y===x)e.classList.add('wrong')});
+  gz.select('.fx').selectAll('.lab').remove();label(big,'ok').select('text').text(`${big.name}: ${fmtPop(big.pop)} lakos`);label(sm,ok?'':'bad').select('text').text(`${sm.name}: ${fmtPop(sm.pop)} lakos`);
+  const r=big.pop/sm.pop,how=r>=2?`kb. ${Math.round(r)}-szer annyi`:`kb. ${Math.max(5,Math.round((r-1)*20)*5)}%-kal több`;
+  const twist=big.area<sm.area?` Pedig ${nev(sm)} a nagyobb területű!`:'';
+  finish({kind:ok?'ok':'bad',c:big,all:[big,sm],text:`${Cap(nev(big))}: ${fmtPop(big.pop)} lakos, ${nev(sm)}: ${fmtPop(sm.pop)} lakos – ez ${how}.${twist}`})},{names:true});
+ $$('#duo .opt').forEach((e,i)=>e.onclick=()=>pick([a,b][i]))}
+function tries(n){return `<div class="tries">Hibák: ${[0,1,2].map(i=>`<i class="${i<n?'x':''}"></i>`).join('')}</div>`}
+// Zászló-trió: könnyebb országok, Könnyű szinten névvel; 2 találat már győzelem, 1 találatnál nincs szívvesztés.
+function askTrio(){const cs=[];for(let i=0;i<3;i++){const c=pickC(x=>!cs.some(y=>y.nb.includes(x.id)),cs.map(x=>x.id),true)||pickC(()=>true,cs.map(x=>x.id),true);cs.push(c)}
+ Q.c=cs[0];const found=new Set();let err=0;svg.classed('clicky',true);const names=G().diff===0;
+ panel({prompt:'Keresd meg a három országot a térképen!',show:`<div class="tiles" style="--pc:${COLORS[G().turn]}">${cs.map(c=>`<span class="tile" id="t${c.id}"><span class="flag">${c.flag}</span>${names?`<small>${esc(c.name)}</small>`:''}</span>`).join('')}</div>`,
+  mid:`<div class="meter"><span id="cnt">0 / 3</span><span id="tr">${tries(0)}</span></div>`,hint:()=>{const r=cs.find(c=>!found.has(c.id));r&&hintArea(r)},tools:`<button class="btn alt" id="giveup">Nem tudom a többit</button>`});
+ const end=()=>{onMap=null;svg.classed('clicky',false);const rest=cs.filter(c=>!found.has(c.id));rest.forEach(c=>{mark(c.id,'miss');label(c,'ok');$('#t'+c.id).classList.add('lost')});if(rest.length)revealFit(cs);
+  const n=found.size;finish({kind:n>=2?'ok':n===1?'near':'bad',c:rest[0]||cs[0],all:cs,missIds:rest.map(c=>c.id),pts:n*50,
+   text:n===3?'Mind a hármat megtaláltad!':n===2?'Kettő megvan a háromból – ez is győzelem!':n===1?'Egyet megtaláltál, ezért most nem vesztesz szívet.':'Egyiket sem találtad meg. Nézd meg, hol vannak!'})};
+ $('#giveup').onclick=()=>{if(!Q.done)end()};
+ onMap=k=>{const hit=cs.find(c=>c.id===k.id);if(hit&&found.has(k.id))return;
+  if(hit){found.add(k.id);mark(k.id,'p'+G().turn);label(k);$('#t'+k.id).classList.add('done');$('#cnt').textContent=`${found.size} / 3`;sfx.pop();if(found.size===3)end()}
+  else{err++;$('#tr').innerHTML=tries(err);mark(k.id,'bad');const l=label(k,'bad');tone(200,0,.15,'square',.05);setTimeout(()=>{mark(k.id,'bad',false);l.remove()},1100);if(err>=3)end()}}}
+// Szomszéd-festő: az ország NINCS megjelölve a térképen – a játékosnak kell tudnia, hol van.
+function askNeighbors(){const d=G().diff,[lo,hi]=[[2,5],[2,8],[1,20]][d],nt=[2,3,4][d];
+ const c=pickC(x=>x.nb.length>=lo&&x.nb.length<=hi&&x.nb.every(id=>byId.get(id).tier<=nt))||pickC(x=>x.nb.length>=lo&&x.nb.length<=hi)||pickC(x=>x.nb.length>0);Q.c=c;
+ const need=c.nb.map(id=>byId.get(id)),found=new Set(),pro=d===2;let err=0,shown=false;
+ if(region.k==='W')fitBox(REGIONS.find(r=>r.k===c.cont).box);else resetView();svg.classed('clicky',true);
+ const show=()=>{if(shown)return;shown=true;mark(c.id,'hi');label(c)};
+ panel({prompt:pro?'Melyik országé ez a zászló? Fesd ki az összes szomszédját!':`Fesd ki ${nev(c)} összes szomszédját!`,show:`${flagBig(c)}${pro?'':`<div class="bigname" style="width:100%">${esc(c.name)}</div>`}`,
+  mid:`<p class="sub">Az országot nem mutatom meg – neked kell tudnod, hol van!</p><div class="meter"><span id="cnt">0 / ${need.length} szomszéd</span><span id="tr">${tries(0)}</span></div>`,
+  hint:()=>{if(!shown)show();else{const r=need.find(x=>!found.has(x.id));if(r){const g=ring(r);setTimeout(()=>g.remove(),2600)}}},speak:pro?null:`Fesd ki ${nev(c)} összes szomszédját!`});
+ const end=()=>{onMap=null;svg.classed('clicky',false);show();mark(c.id,'hi',false);mark(c.id,'ok');const rest=need.filter(x=>!found.has(x.id));rest.forEach(x=>{mark(x.id,'miss');label(x,'ok')});fit([c,...need],6,60);
+  const n=found.size,N=need.length;finish(n===N?{kind:'ok',c,pts:40*N+60,text:`Mind a ${N} szomszédot kifestetted!`}:{kind:n>=N/2?'near':'bad',c,pts:n*30,text:`${N} szomszédból ${n} lett meg. A narancssárgák hiányoztak.`})};
+ onMap=k=>{if(k.id===c.id){if(!shown){show();toast(`Igen, ez ${nev(c)}! Most fesd ki a szomszédait.`)}else toast('Ez maga az ország – a szomszédait keresd!');return}if(found.has(k.id))return;
+  if(c.nb.includes(k.id)){found.add(k.id);mark(k.id,'p'+G().turn);label(k);sfx.pop();$('#cnt').textContent=`${found.size} / ${need.length} szomszéd`;if(found.size===need.length)end()}
+  else{err++;$('#tr').innerHTML=tries(err);mark(k.id,'bad');const l=label(k,'bad');tone(200,0,.15,'square',.05);setTimeout(()=>{mark(k.id,'bad',false);l.remove()},1100);if(err>=3)end()}}}
+const ASK={flag2map:()=>askFlag2Map(false),name2map:()=>askFlag2Map(true),map2flag:askMap2Flag,flag2name:askFlag2Name,capital:askCapital,truefalse:askTrueFalse,bigger:askBigger,trio:askTrio,neighbors:askNeighbors,clues:askClues};
+
+/* ================= JÁTÉKMENET ================= */
+const PRAISE={ok:['Szuper!','Ügyes vagy!','Telitalálat!','Fantasztikus!','Bravó!','Pompás!','Zseniális!'],bad:['Hoppá!','Ajjaj!','Most nem talált!','Semmi baj!'],near:['Majdnem!','Nagyon közel!','Hajszálon múlt!']};
+function finish(r){if(Q.done)return;Q.done=true;onMap=null;const tl=$('.tools');if(tl)tl.hidden=true;const g=G(),p=curP();let pts=0;
+ const rec=ids=>{ids.forEach(id=>{miss[id]=(miss[id]||0)+1;if(!g.missed.includes(id))g.missed.push(id)});store.set('zv-miss',miss)};
+ if(r.kind==='ok'){if(r.missIds&&r.missIds.length)rec(r.missIds);pts=Math.round((r.pts||MODES[g.mode].pts)*(Q.used?.5:1))+10*Math.min(p.streak,5);p.score+=pts;p.ok++;p.streak++;p.best=Math.max(p.best,p.streak);sfx.ok();confetti(50)}
+ else{if(r.pts){pts=Math.round(r.pts*(Q.used?.5:1));p.score+=pts}p.streak=0;
+  rec(r.missIds||[r.c.id]);
+  if(r.kind==='bad'){p.lives--;p.bad++;p.justLost=true;sfx.bad()}else sfx.near()}
+ if(r.kind==='ok'&&!(r.missIds&&r.missIds.length)&&miss[r.c.id])miss[r.c.id]=Math.max(0,miss[r.c.id]-1),store.set('zv-miss',miss);
+ header();const over=g.players.some(x=>x.lives<=0);const last=g.q+1>=g.per*g.players.length&&g.round>=g.rounds;
+ const shown=r.all||[r.c];
+ $('#fbx').innerHTML=`<div class="fb ${r.kind}"><h3>${any(PRAISE[r.kind])}${pts?` <span class="plus">+${pts}</span>`:''}</h3><p>${esc(r.text)}</p>${r.kind==='bad'?`<p><b>${esc(p.name)}</b> elvesztett egy szívet. Maradt: ${p.lives}.</p>`:''}${shown.map(fact).join('')}<button class="btn big" id="next">${over||last?'Eredmények':'Tovább'}</button></div>`;
+ say(r.kind==='ok'?any(PRAISE.ok)+' '+Cap(nev(r.c)):Cap(nev(r.c)));
+ $('#next').onclick=()=>{g.q++;over?endGame():nextQ()};
+ setTimeout(()=>{const n=$('#next');if(n){n.focus({preventScroll:true});n.scrollIntoView({behavior:'smooth',block:'nearest'})}},50);snap()}
+
+function newGame(){const s=S.set,n=s.n;const pool=poolFor().map(c=>c.id);
+ S.game={players:Array.from({length:n},(_,i)=>({name:(s.names[i]||'').trim()||`${i+1}. játékos`,av:s.avs[i],lives:5,score:0,ok:0,bad:0,streak:0,best:0})),
+  cont:s.cont,diff:s.diff,rounds:s.rounds,per:3,round:0,q:0,turn:0,mode:null,lastMode:null,pool,missed:[],phase:'pick'};
+ recent=[];region=REGIONS.find(r=>r.k===s.cont);$('#start').hidden=true;$('#game').hidden=false;layout();clearMap();resetView(0);nextRound()}
+function nextRound(){const g=G();g.round++;g.q=0;if(g.round>g.rounds)return endGame();picker()}
+function nextQ(){const g=G();if(g.players.some(p=>p.lives<=0))return endGame();if(g.q>=g.per*g.players.length)return nextRound();
+ g.turn=(g.q+g.round-1)%g.players.length;g.phase='play';header();clearMap();Q={};
+ const go=()=>{$('#ov').hidden=true;resetView();ASK[g.mode]();snap()};
+ if(g.players.length>1){const p=curP();ov(`<div class="banner" style="--pc:${COLORS[g.turn]}">${av(p.av,'')}${esc(p.name)} jön!</div>`);setTimeout(go,1000)}else go()}
+function ov(h){const o=$('#ov');o.innerHTML=h;o.hidden=false}
+
+function picker(){const g=G();g.phase='pick';header();clearMap();
+ const avail=Object.keys(MODES).filter(m=>m!==g.lastMode&&(!MODES[m].ok||MODES[m].ok()));
+ const keys=g.offer&&g.offer.length===3&&g.offerRound===g.round?g.offer:shuffle(avail).slice(0,3);g.offer=keys;g.offerRound=g.round;snap();
+ const picks=[];const n=g.players.length;
+ ov(`<div class="pick"><h2>${g.round}. kör</h2><div class="who2" id="pw"></div><div class="deck">${keys.map((k,i)=>`<button class="mcard" data-i="${i}"><div class="badges"></div><div class="art">${modeArt(k)}</div><h3>${MODES[k].t}</h3><p>${MODES[k].d}</p></button>`).join('')}</div><p class="note" id="pn">${n>1?'Ha mást választotok, a szerencse dönt!':''}</p></div>`);
+ keys.forEach(()=>sfx.deal());
+ const who=()=>{const i=picks.length,p=g.players[i];$('#pw').innerHTML=`${av(p.av,'')}<span><b style="color:#fff">${esc(p.name)}</b> választ játékmódot</span>`};who();
+ const cards=$$('.mcard');
+ cards.forEach(cd=>cd.onclick=()=>{if(picks.length>=n)return;const i=+cd.dataset.i;sfx.pop();cd.querySelector('.badges').insertAdjacentHTML('beforeend',`<span style="--pc:${COLORS[picks.length]}">${av(g.players[picks.length].av,'')}</span>`);picks.push(i);
+  if(picks.length<n)return who();
+  if(n===1||picks[0]===picks[1]){$('#pw').innerHTML=n>1?'<span>Mindketten ugyanazt választottátok!</span>':'<span>Indulhat a kör!</span>';land(picks[0])}
+  else{$('#pw').innerHTML='<span>Mást választottatok – sorsolás!</span>';cards.forEach((c,j)=>c.classList.toggle('dark',!picks.includes(j)));
+   const fin=any(picks);let step=0,steps=9+rnd(2);if((steps%2===0)!==(fin===picks[1]))steps++;
+   const spin=()=>{const cur=picks[step%2];cards.forEach((c,j)=>c.classList.toggle('lit',j===cur));tone(500+step*30,0,.08,'square',.05);step++;
+    if(step<steps)setTimeout(spin,90+step*step*6);else setTimeout(()=>land(picks[(steps-1)%2]),300)};spin()}});
+ function land(i){cards.forEach((c,j)=>{c.classList.toggle('lit',j===i);c.classList.toggle('dark',j!==i)});g.mode=keys[i];g.lastMode=keys[i];$('#pn').textContent=`Ez lesz: ${MODES[keys[i]].t}!`;sfx.ok();say(MODES[keys[i]].t);setTimeout(()=>{g.offer=null;nextQ()},1500)}}
+
+function endGame(){const g=G();g.phase='end';snap();const ps=g.players;let title,win=null;
+ if(ps.length===1){const best=store.get('zv-best',0);const rec=ps[0].score>best;if(rec)store.set('zv-best',ps[0].score);
+  title=ps[0].lives>0?'Végigértél – szuper vagy!':'Elfogytak a szívek!';win=ps[0];if(rec&&ps[0].score>0)title+=' Új rekord!'}
+ else{const alive=ps.filter(p=>p.lives>0);if(alive.length===1)win=alive[0];else{const s=[...ps].sort((a,b)=>b.score-a.score);if(s[0].score>s[1].score)win=s[0]}
+  title=win?`${esc(win.name)} nyert!`:'Döntetlen – mindketten nyertetek!'}
+ const wi=win?ps.indexOf(win):-1;
+ ov(`<div class="end card"><div class="win">${win?av(win.av,''):av(ps[0].av,'')+(ps[1]?av(ps[1].av,''):'')}</div><h2>${title}</h2>
+ <div class="scores">${ps.map((p,i)=>`<div class="sc" style="--pc:${COLORS[i]}">${av(p.av)}<b class="fd" style="font-size:20px">${esc(p.name)}${i===wi&&ps.length>1?' – győztes':''}</b><div class="big">${p.score}</div><small>pont</small><small>${p.ok} jó válasz · ${p.bad} hiba · leghosszabb sorozat: ${p.best}</small><div class="hearts">${[0,1,2,3,4].map(h=>`<svg viewBox="0 0 24 24" class="${h<p.lives?'h1':'h0'}">${HEART}</svg>`).join('')}</div></div>`).join('')}</div>
+ ${g.missed.length?`<h3 style="margin:0">Ezeket érdemes még gyakorolni</h3><div class="practice">${g.missed.slice(0,24).map(id=>{const c=byId.get(id);return `<span><span class="flag">${c.flag}</span>${esc(c.name)}</span>`}).join('')}</div>`:'<p>Egyetlen országot sem rontottatok el. Hihetetlen!</p>'}
+ <div class="row"><button class="btn big pink" id="again">Új játék</button><button class="btn big alt" id="menu">Beállítások</button></div></div>`);
+ sfx.win();confetti(160);setTimeout(()=>confetti(120,innerWidth*.2,innerHeight*.4),500);setTimeout(()=>confetti(120,innerWidth*.8,innerHeight*.4),900);
+ $('#again').onclick=()=>{$('#ov').hidden=true;newGame()};$('#menu').onclick=toMenu}
+function toMenu(){S.game=null;snap();$('#ov').hidden=true;$('#game').hidden=true;$('#start').hidden=false;clearMap();renderSetup()}
+$('#home').onclick=()=>{ov(`<div class="dlg card"><h2>Kilépsz a játékból?</h2><div class="row"><button class="btn pink" id="yes">Igen, kilépek</button><button class="btn alt" id="no">Játszom tovább</button></div></div>`);$('#yes').onclick=toMenu;$('#no').onclick=()=>{$('#ov').hidden=true;if(G()&&G().phase==='pick')picker()};$('#no').focus()};
+$('#snd').onclick=()=>{S.set.snd=!S.set.snd;save();sndIcon()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!G())return;if(/^[1-5]$/.test(e.key)&&Q.keys&&!Q.done)Q.keys(+e.key-1)});
+
+/* ================= BEÁLLÍTÁSOK ================= */
+function renderSetup(){const s=S.set;
+ $$('#seg-n .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===s.n));
+ $$('#seg-diff .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===s.diff));
+ $$('#seg-rounds .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===s.rounds));
+ $('#seg-cont').innerHTML=REGIONS.map(r=>`<button class="chip" data-v="${r.k}" aria-pressed="${r.k===s.cont}">${r.name}${ready?` <small>${poolFor(r.k).length}</small>`:''}</button>`).join('');
+ $('#pcards').innerHTML=Array.from({length:s.n},(_,i)=>`<div class="pcard" style="--pc:${COLORS[i]}"><label for="pn${i}">${i+1}. játékos neve</label><input id="pn${i}" maxlength="14" value="${esc(s.names[i]||'')}" autocomplete="off"><div class="avs" role="group" aria-label="Figura">${Object.keys(AV).map(k=>`<button data-p="${i}" data-a="${k}" aria-label="${AVN[k]}" aria-pressed="${s.avs[i]===k}">${av(k,'')}</button>`).join('')}</div></div>`).join('');
+ $$('#pcards input').forEach((inp,i)=>{inp.oninput=()=>{s.names[i]=inp.value;save()};inp.onchange=()=>{s.names[i]=inp.value.trim();save()}});
+ $$('#pcards .avs button').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;s.avs[i]=b.dataset.a;if(s.avs[1-i]===b.dataset.a&&s.n>1)s.avs[1-i]=Object.keys(AV).find(k=>k!==b.dataset.a);sfx.pop();save();renderSetup()});
+ $$('#seg-cont .chip').forEach(b=>b.onclick=()=>{s.cont=b.dataset.v;save();renderSetup()});
+ $('#dnote').textContent=['A legismertebb országok: a szomszédaink, a nagy európai országok és a világhírű országok. A rossz válaszok is ismert országok.','Sok ország minden kontinensről, de a nagyon apró szigetországok és a legkevésbé ismert országok nélkül.','Minden ország, a legapróbb szigetek is – és egymáshoz nagyon hasonló zászlók.'][s.diff];
+ $('#o-snd').checked=s.snd;$('#o-spk').checked=s.spk}
+function save(){const {names,avs,...rest}=S.set;store.set('zv-set',rest);savePlayers();snap()}
+$$('#seg-n .chip').forEach(b=>b.onclick=()=>{S.set.n=+b.dataset.v;save();renderSetup()});
+$$('#seg-diff .chip').forEach(b=>b.onclick=()=>{S.set.diff=+b.dataset.v;save();renderSetup()});
+$$('#seg-rounds .chip').forEach(b=>b.onclick=()=>{S.set.rounds=+b.dataset.v;save();renderSetup()});
+$('#o-snd').onchange=e=>{S.set.snd=e.target.checked;save()};$('#o-spk').onchange=e=>{S.set.spk=e.target.checked;save()};
+$('#go').onclick=()=>{if(!ready)return;sfx.ok();newGame()};
+
+// plakát
+const LOGO='Zászlóvadászok',LC=['#ffc93c','#ff5d8f','#9ee27a','#fff','#ffb347','#bdb2ff'];
+$('.logo').innerHTML=[...LOGO].map((ch,i)=>`<span style="color:${LC[i%LC.length]};animation-delay:${i*.08}s">${ch}</span>`).join('');
+$('.floaters').innerHTML=['HU','BR','JP','CA','ZA','IN','KE','GB','MX','KR'].map((k,i)=>`<span class="flag" style="animation-delay:${i*.27}s">${byIso.get(k).flag}</span>`).join('');
+$('.mascots').innerHTML=Object.keys(AV).map((k,i)=>av(k,'').replace('<svg',`<svg style="animation-delay:${i*.2}s"`)).join('');
+
+/* ================= MENTÉS / VISSZATÖLTÉS ================= */
+function snap(){}
+function boot(data){
+ if(data&&data.set)Object.assign(S.set,data.set,loadPlayers());renderSetup();
+ const h=window.claude&&window.claude.hot;
+ if(h)h.snapshot(()=>({set:S.set,game:S.game}));
+ import('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json/+esm').then(m=>{
+  build(m.default);ready=true;renderSetup();const go=$('#go');go.disabled=false;go.textContent='Indulás!';
+  if(data&&data.game&&data.game.phase!=='end'){S.game=data.game;region=REGIONS.find(r=>r.k===S.game.cont);$('#start').hidden=true;$('#game').hidden=false;layout();if(S.game.phase==='pick'){S.game.round--;nextRound()}else nextQ()}
+ }).catch(()=>{$('#go').textContent='A térkép nem töltődött be';$('#loadmsg').textContent='Ellenőrizd az internetkapcsolatot, majd töltsd újra az oldalt.'})}
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(boot):boot(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+</body>
+</html>
